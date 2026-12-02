@@ -11,7 +11,12 @@ Make sure you have:
    ```bash
    npm install -g expo-cli
    ```
-- Install the Expo Go app on your iOS or Android device to preview the app via QR code.
+- **iOS:** Install Expo Go to preview the app via QR code.
+- **Android:** This project uses Expo SDK 54.
+  1. If the Play Store version of Expo Go shows an SDK mismatch, uninstall it.
+  2. Download and install [Expo Go for SDK 54 on Android](https://expo.dev/go?sdkVersion=54&platform=android&device=true).
+  3. Open the Expo Go page in the Play Store and turn off automatic updates for this app.
+  4. Follow the Getting Started steps below. After running `npm start` on your computer, open Expo Go on your phone and scan the QR code shown in the terminal.
 
 
 <br/>
