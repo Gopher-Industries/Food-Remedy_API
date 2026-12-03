@@ -1,3 +1,12 @@
+"""
+DEPRECATED (DB075). Older parallel seeding engine (DB020).
+
+Hard-blocked for the same reason as batch_seeder.py: no product_detail_v1
+contract mapping on the write path. Additionally, its save_checkpoint()
+unconditionally overwrites database/seeding/checkpoint.json, silently
+discarding CheckpointManager's richer state (see DB038-2 findings).
+Use ``seed_firestore.run`` instead.
+"""
 import firebase_admin
 from firebase_admin import credentials, firestore
 import json
@@ -42,6 +51,12 @@ def seed_batch(
     batch_size: int = 500,
     max_writes_per_run: Optional[int] = None,
 ):
+    raise RuntimeError(
+        "seed_engine.py is deprecated and blocked (DB075): it writes to "
+        "Firestore without the product_detail_v1 contract mapper, and its "
+        "checkpoint functions can clobber database/seeding/checkpoint.json "
+        "(DB038-2). Use database.seeding.seed_firestore.run instead."
+    )
     max_cap = resolve_max_writes_per_run({"max_writes_per_run": max_writes_per_run})
     with open(input_path, 'r', encoding='utf-8') as f:
         try:
