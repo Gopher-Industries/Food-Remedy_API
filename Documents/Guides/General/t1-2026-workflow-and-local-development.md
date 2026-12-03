@@ -95,7 +95,7 @@ If captcha is on and the widget fails to load (common when localhost is not allo
 1. **Scrape** optional raw Australian product data: `database/scraping/OpenFoodFacts-DataScrape.py`
 2. **Clean** records: `database/clean_data/cleanProductData.py` and `database/clean_data/normalization/`
 3. **Enrich** via pipeline modules: `database/pipeline/run_pipeline.py` with settings in `database/pipeline/pipeline.config.json`
-4. **Seed** to Firestore: `database/seeding/seed_engine.py` (requires Firebase credentials outside the repo)
+4. **Seed** to Firestore: `database/seeding/seed_firestore.py` (requires Firebase credentials outside the repo). `seed_engine.py` and `batch_seeder.py` are deprecated and blocked (DB075).
 
 **Index document:** `database/DATABASE-README.md`
 

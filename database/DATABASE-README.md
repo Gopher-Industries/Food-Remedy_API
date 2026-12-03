@@ -121,6 +121,10 @@ Used for exploratory analysis and validation: test cleaning, compare raw vs clea
 **Main seeding file:** `database/seeding/seed_firestore.py`
 
 The current pipeline uses `seed_firestore.py` to upload products to Firestore. `seed_products.py` is a small wrapper that also sends the seeding work to `seed_firestore.py`.
+**Deprecated (DB075):** `batch_seeder.py` and `seed_engine.py` are hard-blocked.
+They wrote directly to Firestore without the product_detail_v1 contract mapper;
+both now raise with a pointer to `seed_firestore.run`, which is the only
+supported seeding entry point. Decision confirmed with the database lead.
 
 1. **Initialise Firebase** - Use `serviceAccountKey.json`.
 2. **Load cleaned data** - e.g. `products_XXk_XXk.json` (chunk range in filename).

@@ -1,6 +1,16 @@
 """
-Legacy minimal batch uploader. For production and the pipeline, use
-``seed_firestore.run`` (see ``seed_products.py`` and ``pipeline.config.json``).
+DEPRECATED (DB075). Legacy minimal batch uploader.
+
+This script wrote directly to Firestore WITHOUT applying the
+product_detail_v1 contract mapper (mapping/map_enriched_to_product_detail.py),
+so documents seeded through it can silently miss contract fields
+(the DB066 class of bug). It is now hard-blocked: seed_data() raises
+immediately. Use ``seed_firestore.run`` (see ``seed_products.py`` and
+``pipeline.config.json``) for all seeding.
+
+The file is intentionally kept (not deleted) because the DB068 release
+gate (scripts/database_release_gate.py) verifies its shared-contract
+tokens; the unreachable body below preserves them.
 """
 
 import json
@@ -34,6 +44,11 @@ class BatchSeeder:
         self.db = firestore.client()
 
     def seed_data(self, json_file_path: str, max_writes_per_run: Optional[int] = None) -> None:
+        raise RuntimeError(
+            "batch_seeder.py is deprecated and blocked (DB075): it writes to "
+            "Firestore without the product_detail_v1 contract mapper. "
+            "Use database.seeding.seed_firestore.run instead."
+        )
         max_cap = resolve_max_writes_per_run({"max_writes_per_run": max_writes_per_run})
         with open(json_file_path, "r", encoding="utf-8") as f:
             products = json.load(f)
