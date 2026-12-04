@@ -39,7 +39,7 @@ type TabKey = "Nutrients" | "Ingredients" | "For you" | "Compare";
 const FALLBACK_FOOD_ICON = require("../../assets/images/food_icon.png");
 
 export default function ProductTabsScreen() {
-  const { barcode, currentProduct, loading, error } = useProduct();
+  const { barcode, currentProduct, loading, error, loadProductByBarcode, } = useProduct();
   const { openModal } = useModalManager();
   const { highContrast, ttsEnabled } = usePreferences();
   const { sessionType } = useAuth();
@@ -216,7 +216,22 @@ export default function ProductTabsScreen() {
   };
 
   if (loading) return <SkeletonLoading />;
-  if (error) return <ErrorState />;
+  if (error) {
+  return (
+    <ErrorState
+      title="Unable to load product"
+      message="We couldn't load this product. Please try again."
+      onRetry={() => {
+        if (barcode) {
+          loadProductByBarcode(barcode, {
+            preferCache: false,
+            force: true,
+          });
+        }
+      }}
+    />
+  );
+}
   if (!currentProduct) return <EmptyState />;
 
   return (
