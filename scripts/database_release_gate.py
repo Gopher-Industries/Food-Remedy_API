@@ -40,6 +40,7 @@ from database.seeding.data_contract import (
     PRODUCTS_COLLECTION,
     SCHEMA_DEFINITION,
 )
+from database.validation.value_checks import validate_dataset_values
 
 
 GATE_TICKET = "DB068"
@@ -437,6 +438,41 @@ def check_checkpoint_safety() -> CheckResult:
         )
 
 
+def check_db077_value_level(dataset: Path) -> CheckResult:
+    """DB077 - value-level validation for nutrition & allergens (warning mode).
+
+    Field-value checks (ranges, cross-field consistency, allergen vocabulary)
+    run in warning mode: findings are reported as evidence but never block
+    the gate, so triage can happen without stalling unrelated PRs.
+    """
+    check_id = "db077_value_level_validation"
+    try:
+        report = validate_dataset_values(dataset)
+    except Exception as exc:
+        return _block(
+            check_id,
+            "error",
+            "The value-level validation sweep could not run.",
+            [f"{type(exc).__name__}: {exc}"],
+            "Repair the dataset or the validation module and rerun this gate.",
+        )
+    evidence = [
+        f"dataset={dataset.relative_to(REPO_ROOT) if dataset.is_relative_to(REPO_ROOT) else dataset}",
+        f"total_records={report['total_records']}",
+        f"products_with_warnings={report['products_with_warnings']}",
+        f"total_warnings={report['total_warnings']}",
+        f"warning_counts_by_rule={json.dumps(report['warning_counts_by_rule'], sort_keys=True)}",
+        "sample warnings:",
+    ]
+    evidence.extend(f"- {sample['barcode']}: {sample['warning']}" for sample in report["samples"])
+    summary = (
+        f"{report['total_warnings']} value-level warnings across "
+        f"{report['total_records']} records "
+        f"({report['products_with_warnings']} products) — warning mode, non-blocking"
+    )
+    return CheckResult(check_id, "PASS", "warning", summary, evidence)
+
+
 def check_release_dataset(dataset: Path) -> CheckResult:
     check_id = "release_dataset_quality"
     try:
@@ -560,6 +596,7 @@ def run_gate(
         check_pipeline_handoff(root),
         check_checkpoint_safety(),
         check_sqlite_legacy_upgrade(root),
+        check_db077_value_level(dataset),
     ]
     if mode == "release":
         checks.append(check_release_dataset(dataset))

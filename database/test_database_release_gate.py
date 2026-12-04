@@ -33,6 +33,7 @@ def test_structural_gate_passes_current_contracts():
         "pipeline_artifact_handoff",
         "seed_checkpoint_safety",
         "sqlite_legacy_upgrade",
+        "db077_value_level_validation",
     }
     markdown = gate.report_markdown(report)
     assert markdown.startswith("# DB068 - Database Release Integrity Gate")
