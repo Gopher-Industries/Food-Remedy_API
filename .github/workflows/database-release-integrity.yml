@@ -42,6 +42,7 @@ jobs:
           database/test_db057_allergen_safety.py
           database/test_db060_release_validation.py
           database/test_db074_seeded_contract_integration.py
+          database/test_db077_value_level_validation.py
           -q
 
       - name: Generate structural integrity evidence
