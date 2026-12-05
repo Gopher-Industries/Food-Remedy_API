@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Link } from "expo-router";
 import Input from "@/components/ui/UIInput";
+import { Button } from "@/components/shared/Button";
 import IconGeneral from "@/components/icons/IconGeneral";
 import * as Speech from 'expo-speech';
 import Tt from "@/components/ui/UIText";
@@ -150,7 +151,7 @@ export default function LoginPage() {
             />
           </View>
 
-          {loading || loadingLogin ? (
+          {loading ? (
             <View className="mt-40">
               <ActivityIndicator size="large" color="#FF3F3F" />
             </View>
@@ -234,19 +235,18 @@ export default function LoginPage() {
                 </Pressable>
               </View>
 
+
               {/* Login Button */}
-              <Pressable
+              <View className="mt-4">
+               <Button
+                title="Login"
                 onPress={handleLogin}
-                className="bg-primary rounded-lg py-3 mt-4 border border-primary active:bg-transparent"
-              >
-                {({ pressed }) => (
-                  <Tt
-                    className={`text-center text-2xl font-interSemiBold  ${pressed ? "text-primary" : "text-white"}`}
-                  >
-                    Login
-                  </Tt>
-                )}
-              </Pressable>
+                variant="primary"
+                loading={loadingLogin}
+                disabled={loading || loadingLogin}
+                fullWidth={true}
+               />
+               </View>
 
               <Tt className="text-sm mt-12 text-center">
                 Don&apos;t have an account?{" "}
