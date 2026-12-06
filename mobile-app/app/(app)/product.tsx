@@ -5,6 +5,7 @@ import {
   ScrollView,
   View,
   Image,
+  useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
 
@@ -32,13 +33,14 @@ import NutrientsTab from "./ProductTabs/NutrientsTab";
 import IngredientsTab from "./ProductTabs/IngredientsTab";
 import ForYouTab from "./ProductTabs/ForYouTab";
 import RecommendationsTab from "./ProductTabs/RecommendationsTab";
-import {useFeatureFlag} from "@/hooks/useFeatureFlag";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
 type TabKey = "Nutrients" | "Ingredients" | "For you" | "Compare";
 
 const FALLBACK_FOOD_ICON = require("../../assets/images/food_icon.png");
 
 export default function ProductTabsScreen() {
+  const { width: windowWidth } = useWindowDimensions();
   const { barcode, currentProduct, loading, error } = useProduct();
   const { openModal } = useModalManager();
   const { highContrast, ttsEnabled } = usePreferences();
@@ -71,8 +73,8 @@ export default function ProductTabsScreen() {
   const showRecommendationsTab = useFeatureFlag("recommendationsTab");
 
   const tabs: TabKey[] = showRecommendationsTab
-      ? ["Nutrients", "Ingredients", "For you", "Compare"]
-      : ["Nutrients", "Ingredients", "For you"];
+    ? ["Nutrients", "Ingredients", "For you", "Compare"]
+    : ["Nutrients", "Ingredients", "For you"];
 
   useScanVoiceSummary({
     product: currentProduct ?? null,
@@ -92,15 +94,14 @@ export default function ProductTabsScreen() {
   });
 
   const handleBack = () => {
-    if (sessionType === "guest") {
-      router.replace("/(app)/(tabs)/scan");
+    if (router.canGoBack()) {
+      router.back();
       return;
     }
-    if (router.canGoBack()) {
-      router.replace("/(app)/(tabs)");
-    } else {
-      router.replace("/(app)/(tabs)"); 
-    }
+
+    router.replace(
+      sessionType === "guest" ? "/(app)/(tabs)/scan" : "/(app)/(tabs)",
+    );
   };
 
   const requestShoppingList = () => {
@@ -184,9 +185,7 @@ export default function ProductTabsScreen() {
 
   const titleText = highContrast ? "text-black" : "text-hsl20";
 
-  const bodyText = highContrast
-    ? "text-black"
-    : "text-hsl30 dark:text-hsl90";
+  const bodyText = highContrast ? "text-black" : "text-hsl30 dark:text-hsl90";
 
   const primaryBtn = highContrast
     ? "bg-black border border-black"
@@ -205,10 +204,10 @@ export default function ProductTabsScreen() {
       case "For you":
         return <ForYouTab product={currentProduct} />;
 
-       case "Compare":
-         return showRecommendationsTab ? (
-             <RecommendationsTab product={currentProduct} />
-         ) : null;
+      case "Compare":
+        return showRecommendationsTab ? (
+          <RecommendationsTab product={currentProduct} />
+        ) : null;
 
       default:
         return null;
@@ -227,7 +226,10 @@ export default function ProductTabsScreen() {
         <View className="flex-row justify-between items-center">
           <Pressable
             onPress={handleBack}
-            className="flex-row justify-center items-center px-2 py-1"
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            hitSlop={8}
+            className="flex-row justify-center items-center px-2 py-2"
           >
             {({ pressed }) => (
               <IconGeneral
@@ -241,6 +243,7 @@ export default function ProductTabsScreen() {
           <View className="flex-row items-center gap-x-2">
             <Pressable
               onPress={requestShoppingList}
+              accessibilityRole="button"
               className={`flex-row justify-center items-center px-3 py-2 rounded-lg ${primaryBtn}`}
             >
               {() => (
@@ -313,18 +316,30 @@ export default function ProductTabsScreen() {
             ) : null}
           </View>
 
-          <View className="flex-row border-b border-[#E5E7EB] mt-2">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              flexGrow: 1,
+              borderBottomWidth: 1,
+              borderBottomColor: "#E5E7EB",
+            }}
+          >
             {tabs.map((tab) => {
               const isActive = activeTab === tab;
+              const tabWidth = Math.max(windowWidth / tabs.length, 88);
 
               return (
                 <Pressable
                   key={tab}
                   onPress={() => selectTab(tab)}
-                  className="flex-1 items-center py-3"
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  style={{ width: tabWidth }}
+                  className="items-center py-3"
                 >
                   <Tt
-                    className={`font-interSemiBold text-[15px] ${
+                    className={`font-interSemiBold text-[15px] text-center ${
                       isActive ? "text-primary" : "text-[#6B7280]"
                     }`}
                   >
@@ -339,7 +354,7 @@ export default function ProductTabsScreen() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
 
           <View className="min-h-[400px]">{renderTabContent()}</View>
 

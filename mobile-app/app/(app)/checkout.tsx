@@ -1,7 +1,7 @@
 // app/(app)/checkout.tsx
 
 import React, { useEffect } from "react";
-import { View, Pressable, ActivityIndicator } from "react-native";
+import { View, Pressable, ActivityIndicator, ScrollView } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -15,7 +15,7 @@ import { usePreferences } from "@/components/providers/PreferencesProvider";
 export default function CheckoutPage() {
   const { listId, shoppedBarcodes } = useLocalSearchParams<{
     listId: string;
-    shoppedBarcodes: string;
+    shoppedBarcodes: string | string[];
   }>();
 
   const insets = useSafeAreaInsets();
@@ -29,7 +29,26 @@ export default function CheckoutPage() {
   }, [ready, listId, loadList]);
 
   const checkedItems = currentItems.filter((i) => i.isChecked);
-  const shoppedSet = new Set(JSON.parse(shoppedBarcodes || "[]"));
+  const rawShoppedBarcodes = Array.isArray(shoppedBarcodes)
+    ? shoppedBarcodes[0]
+    : shoppedBarcodes;
+  let shoppedSet = new Set<string>();
+  let invalidShoppedBarcodes = false;
+  if (rawShoppedBarcodes) {
+    try {
+      const parsed: unknown = JSON.parse(rawShoppedBarcodes);
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((barcode): barcode is string => typeof barcode === "string")
+      ) {
+        shoppedSet = new Set(parsed);
+      } else {
+        invalidShoppedBarcodes = true;
+      }
+    } catch {
+      invalidShoppedBarcodes = true;
+    }
+  }
   const boughtItems = currentItems.filter((i) => shoppedSet.has(i.barcode));
   const pendingItems = checkedItems.filter((i) => !shoppedSet.has(i.barcode));
 
@@ -219,7 +238,7 @@ export default function CheckoutPage() {
     return (
       <View
         key={item.barcode}
-        className={`flex-row items-center py-3.5 px-4 rounded-3xl shadow-sm ${
+        className={`py-3.5 px-4 rounded-3xl shadow-sm ${
           darkMode ? "bg-hsl20 shadow-none" : "bg-white"
         }`}
       >
@@ -228,7 +247,7 @@ export default function CheckoutPage() {
             className={`font-interSemiBold text-sm ${
               darkMode ? "text-white" : "text-hsl30"
             }`}
-            numberOfLines={2}
+            style={{ flexShrink: 1 }}
           >
             {item.productName}
           </Tt>
@@ -244,14 +263,16 @@ export default function CheckoutPage() {
 
         {highlight !== "" && (
           <View
-            className={`ml-3 px-3 py-1 rounded-lg ${
+            className={`self-start mt-2 px-3 py-1 rounded-lg ${
               darkMode ? "bg-hsl30" : "bg-hsl90"
             }`}
+            style={{ maxWidth: "100%" }}
           >
             <Tt
               className={`text-xs font-interSemiBold ${
                 darkMode ? "text-white" : "text-hsl30"
               }`}
+              style={{ flexShrink: 1 }}
             >
               {highlight}
             </Tt>
@@ -286,7 +307,20 @@ export default function CheckoutPage() {
       </View>
 
       <View className="flex-row items-center px-4 mt-4">
-        <BackButton />
+        <BackButton
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else if (listId) {
+              router.replace({
+                pathname: "/(app)/lists/shopping-cart",
+                params: { listId },
+              });
+            } else {
+              router.replace("/(app)/(tabs)/cart");
+            }
+          }}
+        />
 
         <Tt
           className={`text-xl font-interBold ${
@@ -297,7 +331,20 @@ export default function CheckoutPage() {
         </Tt>
       </View>
 
-      <View className="px-4 mt-4">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 16,
+          paddingBottom: insets.bottom + 96,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {invalidShoppedBarcodes && (
+          <Tt className={`mb-4 text-sm ${darkMode ? "text-hsl70" : "text-hsl50"}`}>
+            Shopping summary details could not be read. The item list is still available.
+          </Tt>
+        )}
         <Tt
           className={`text-lg font-interSemiBold ${
             darkMode ? "text-white" : "text-hsl30"
@@ -305,32 +352,31 @@ export default function CheckoutPage() {
         >
           Product List
         </Tt>
-      </View>
 
-      <View className="px-4 mt-4 space-y-6">
-        <View>
-          <Tt
-            className={`text-sm font-interSemiBold ${
-              darkMode ? "text-white" : "text-hsl30"
-            }`}
-          >
-            Items bought
-          </Tt>
+        <View className="mt-4 space-y-6">
+          <View>
+            <Tt
+              className={`text-sm font-interSemiBold ${
+                darkMode ? "text-white" : "text-hsl30"
+              }`}
+            >
+              Items bought
+            </Tt>
 
-          <View className="mt-3 space-y-6">
-            {boughtItems.length > 0 ? (
-              boughtItems.map(renderProductCard)
-            ) : (
-              <Tt
-                className={`text-sm ${
-                  darkMode ? "text-hsl70" : "text-hsl50"
-                }`}
-              >
-                No items bought yet
-              </Tt>
-            )}
+            <View className="mt-3 space-y-3">
+              {boughtItems.length > 0 ? (
+                boughtItems.map(renderProductCard)
+              ) : (
+                <Tt
+                  className={`text-sm ${
+                    darkMode ? "text-hsl70" : "text-hsl50"
+                  }`}
+                >
+                  No items bought yet
+                </Tt>
+              )}
+            </View>
           </View>
-        </View>
 
         <View>
           <Tt
@@ -341,21 +387,22 @@ export default function CheckoutPage() {
             Items pending
           </Tt>
 
-          <View className="mt-3 space-y-6">
-            {pendingItems.length > 0 ? (
-              pendingItems.map(renderProductCard)
-            ) : (
-              <Tt
-                className={`text-sm ${
-                  darkMode ? "text-hsl70" : "text-hsl50"
-                }`}
-              >
-                No items
-              </Tt>
-            )}
+            <View className="mt-3 space-y-3">
+              {pendingItems.length > 0 ? (
+                pendingItems.map(renderProductCard)
+              ) : (
+                <Tt
+                  className={`text-sm ${
+                    darkMode ? "text-hsl70" : "text-hsl50"
+                  }`}
+                >
+                  No items
+                </Tt>
+              )}
+            </View>
           </View>
         </View>
-      </View>
+      </ScrollView>
 
       <View
         className={`absolute bottom-0 left-0 right-0 px-4 py-3 border-t ${
@@ -366,7 +413,7 @@ export default function CheckoutPage() {
         style={{ paddingBottom: insets.bottom + 8 }}
       >
         <Pressable
-          onPress={() => router.replace("/")}
+          onPress={() => router.replace("/(app)/(tabs)")}
           className="flex-row items-center justify-center py-3 rounded-xl bg-primary active:bg-red-600"
         >
           <Tt className="text-white font-interSemiBold text-sm">Go Home</Tt>
