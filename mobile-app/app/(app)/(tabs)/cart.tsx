@@ -1,7 +1,13 @@
 // app/(app)/(tabs)/cart.tsx
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Pressable, RefreshControl, FlatList } from "react-native";
+import {
+  View,
+  Pressable,
+  RefreshControl,
+  FlatList,
+  useWindowDimensions,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Tt from "@/components/ui/UIText";
 import Header from "@/components/layout/Header";
@@ -31,6 +37,8 @@ const formatCreatedDate = (iso: string | undefined) => {
 
 export default function ShoppingCartPage() {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const numColumns = windowWidth < 380 ? 1 : 2;
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
   const {
@@ -61,7 +69,7 @@ export default function ShoppingCartPage() {
   const dateDiffInDays = (a: Date, b: Date) => {
     const msPerDay = 86400000;
     return Math.round(
-      (startOfDay(a).getTime() - startOfDay(b).getTime()) / msPerDay
+      (startOfDay(a).getTime() - startOfDay(b).getTime()) / msPerDay,
     );
   };
 
@@ -84,7 +92,7 @@ export default function ShoppingCartPage() {
 
   const getGroupKey = (
     plannedPurchaseDate: string | null,
-    today: Date
+    today: Date,
   ): GroupKey => {
     if (!plannedPurchaseDate) return "noDate";
     const planned = new Date(plannedPurchaseDate);
@@ -117,7 +125,7 @@ export default function ShoppingCartPage() {
       (async () => {
         await refreshLists();
       })();
-    }, [ready, refreshLists])
+    }, [ready, refreshLists]),
   );
 
   // Fetch item counts for each list when lists change
@@ -136,24 +144,23 @@ export default function ShoppingCartPage() {
           } catch {
             return { id: l.listId, count: 0 };
           }
-        })
+        }),
       );
       if (cancelled) return;
       const map: Record<string, number> = {};
       for (const r of results) map[r.id] = r.count;
       setItemCounts(map);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [ready, lists, getItemCount]);
 
-  const onRefresh = useCallback(
-    async () => {
-      setRefreshing(true);
-      await refreshLists();
-      setRefreshing(false);
-    },
-    [refreshLists]
-  );
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refreshLists();
+    setRefreshing(false);
+  }, [refreshLists]);
   // This screen only lists lists
 
   // Refresh lists when the create-list modal closes to reflect new additions
@@ -178,7 +185,7 @@ export default function ShoppingCartPage() {
 
   const selectedSet = useMemo(
     () => new Set(selectedListIds),
-    [selectedListIds]
+    [selectedListIds],
   );
   const isSelectionMode = selectedListIds.length > 0;
 
@@ -186,7 +193,7 @@ export default function ShoppingCartPage() {
     setSelectedListIds((prev) =>
       prev.includes(listId)
         ? prev.filter((id) => id !== listId)
-        : [...prev, listId]
+        : [...prev, listId],
     );
   }, []);
 
@@ -210,30 +217,42 @@ export default function ShoppingCartPage() {
         <View className="flex-row flex-wrap items-center justify-end gap-2 mt-1">
           {isSelectionMode && (
             <Pressable
-              onPress={() => openModal('deleteSelectedLists')}
+              onPress={() => openModal("deleteSelectedLists")}
               className="px-3 py-1 rounded-lg border border-primary bg-white dark:bg-hsl15"
             >
               {({ pressed }) => (
-                <Tt className={`font-interSemiBold ${pressed ? 'text-primary' : 'text-hsl30 dark:text-hsl90'}`}>
+                <Tt
+                  className={`font-interSemiBold ${pressed ? "text-primary" : "text-hsl30 dark:text-hsl90"}`}
+                >
                   Delete ({selectedListIds.length})
                 </Tt>
               )}
             </Pressable>
           )}
           <Pressable
-            onPress={() => openModal('createList')}
+            onPress={() => openModal("createList")}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             {({ pressed }) => (
-              <IconGeneral type="add" fill={pressed ? '#FF3F3F' : 'hsl(0, 0%, 40%)'} size={24} />
+              <IconGeneral
+                type="add"
+                fill={pressed ? "#FF3F3F" : "hsl(0, 0%, 40%)"}
+                size={24}
+              />
             )}
           </Pressable>
           <Pressable
-            onPress={async () => { await syncAllToFirestore(); }}
+            onPress={async () => {
+              await syncAllToFirestore();
+            }}
             className="px-3 py-1 rounded-lg border border-hsl90 dark:border-hsl20 bg-white dark:bg-hsl15"
           >
             {({ pressed }) => (
-              <Tt className={`font-interSemiBold ${pressed ? 'text-primary' : 'text-hsl30 dark:text-hsl90'}`}>Sync</Tt>
+              <Tt
+                className={`font-interSemiBold ${pressed ? "text-primary" : "text-hsl30 dark:text-hsl90"}`}
+              >
+                Sync
+              </Tt>
             )}
           </Pressable>
         </View>
@@ -243,30 +262,59 @@ export default function ShoppingCartPage() {
       {lists.length > 0 && (
         <FlatList
           className="mt-4 px-4"
+          key={numColumns}
           data={lists}
           keyExtractor={(item) => item.listId}
-          numColumns={2}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          numColumns={numColumns}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           contentContainerStyle={{ paddingBottom: 24 }}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          columnWrapperStyle={
+            numColumns > 1 ? { justifyContent: "space-between" } : undefined
+          }
           renderItem={({ item }) => {
-            const baseColor: string = item.color ?? '#A0A0A0';
+            const baseColor: string = item.color ?? "#A0A0A0";
             const lighten = (hex: string, factor = 0.2) => {
               const m = hex.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
               if (!m) return hex;
-              const r = Math.min(255, Math.round(parseInt(m[1], 16) + (255 - parseInt(m[1], 16)) * factor));
-              const g = Math.min(255, Math.round(parseInt(m[2], 16) + (255 - parseInt(m[2], 16)) * factor));
-              const b = Math.min(255, Math.round(parseInt(m[3], 16) + (255 - parseInt(m[3], 16)) * factor));
-              const toHex = (n: number) => n.toString(16).padStart(2, '0');
+              const r = Math.min(
+                255,
+                Math.round(
+                  parseInt(m[1], 16) + (255 - parseInt(m[1], 16)) * factor,
+                ),
+              );
+              const g = Math.min(
+                255,
+                Math.round(
+                  parseInt(m[2], 16) + (255 - parseInt(m[2], 16)) * factor,
+                ),
+              );
+              const b = Math.min(
+                255,
+                Math.round(
+                  parseInt(m[3], 16) + (255 - parseInt(m[3], 16)) * factor,
+                ),
+              );
+              const toHex = (n: number) => n.toString(16).padStart(2, "0");
               return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
             };
             const darken = (hex: string, factor = 0.2) => {
               const m = hex.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
               if (!m) return hex;
-              const r = Math.max(0, Math.round(parseInt(m[1], 16) * (1 - factor)));
-              const g = Math.max(0, Math.round(parseInt(m[2], 16) * (1 - factor)));
-              const b = Math.max(0, Math.round(parseInt(m[3], 16) * (1 - factor)));
-              const toHex = (n: number) => n.toString(16).padStart(2, '0');
+              const r = Math.max(
+                0,
+                Math.round(parseInt(m[1], 16) * (1 - factor)),
+              );
+              const g = Math.max(
+                0,
+                Math.round(parseInt(m[2], 16) * (1 - factor)),
+              );
+              const b = Math.max(
+                0,
+                Math.round(parseInt(m[3], 16) * (1 - factor)),
+              );
+              const toHex = (n: number) => n.toString(16).padStart(2, "0");
               return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
             };
             const bodyColor = lighten(baseColor, 0.18);
@@ -274,8 +322,21 @@ export default function ShoppingCartPage() {
             const strokeColor = darken(baseColor, 0.15);
 
             // Prefer user-selected emoji, fallback to deterministic
-            const emojis = ['🛒','🛍️','🥦','🍎','🍞','🥛','🍪','🍇','🥕'];
-            const hash = Array.from(item.listId).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+            const emojis = [
+              "🛒",
+              "🛍️",
+              "🥦",
+              "🍎",
+              "🍞",
+              "🥛",
+              "🍪",
+              "🍇",
+              "🥕",
+            ];
+            const hash = Array.from(item.listId).reduce(
+              (acc, ch) => acc + ch.charCodeAt(0),
+              0,
+            );
             const emoji = item.emoji ?? emojis[hash % emojis.length];
             const isSelected = selectedSet.has(item.listId);
 
@@ -285,18 +346,26 @@ export default function ShoppingCartPage() {
                   if (isSelectionMode) {
                     toggleSelectList(item.listId);
                   } else {
-                    router.push({ pathname: '/(app)/lists/[listId]', params: { listId: item.listId } });
+                    router.push({
+                      pathname: "/(app)/lists/[listId]",
+                      params: { listId: item.listId },
+                    });
                   }
                 }}
                 onLongPress={() => toggleSelectList(item.listId)}
                 delayLongPress={250}
-                style={{ width: '48%', marginBottom: 16 }}
-                className={`rounded-xl bg-white dark:bg-hsl15 border ${isSelected ? 'border-primary' : 'border-hsl90 dark:border-hsl20'} active:border-primary`}
+                style={{
+                  width: numColumns === 1 ? "100%" : "48%",
+                  marginBottom: 16,
+                }}
+                className={`rounded-xl bg-white dark:bg-hsl15 border ${isSelected ? "border-primary" : "border-hsl90 dark:border-hsl20"} active:border-primary`}
               >
                 {isSelectionMode && (
                   <View className="absolute right-2 top-2 z-10">
                     <IconGeneral
-                      type={isSelected ? "checkbox-active" : "checkbox-inactive"}
+                      type={
+                        isSelected ? "checkbox-active" : "checkbox-inactive"
+                      }
                       fill={isSelected ? "#FF3D3D" : "hsl(0, 0%, 60%)"}
                     />
                   </View>
@@ -304,13 +373,25 @@ export default function ShoppingCartPage() {
                 <View style={{ padding: 16 }}>
                   {/* Folder graphic (SVG) */}
                   <View style={{ paddingTop: 4 }}>
-                    <FolderGraphic baseColor={baseColor} width={"100%"} height={92} emoji={emoji} emojiSize={38} />
+                    <FolderGraphic
+                      baseColor={baseColor}
+                      width={"100%"}
+                      height={92}
+                      emoji={emoji}
+                      emojiSize={38}
+                    />
                   </View>
                   {/* Name */}
                   <View style={{ marginTop: 8 }}>
-                    <Tt className="text-center font-interSemiBold text-hsl30 dark:text-hsl90">{item.listName}</Tt>
-                    <Tt className="text-center text-hsl50 dark:text-hsl70 text-xs mt-1">Items: {itemCounts[item.listId] ?? 0}</Tt>
-                    <Tt className="text-center text-hsl50 dark:text-hsl70 text-xs mt-1">Created: {formatCreatedDate(item.createdAt)}</Tt>
+                    <Tt className="text-center font-interSemiBold text-hsl30 dark:text-hsl90">
+                      {item.listName}
+                    </Tt>
+                    <Tt className="text-center text-hsl50 dark:text-hsl70 text-xs mt-1">
+                      Items: {itemCounts[item.listId] ?? 0}
+                    </Tt>
+                    <Tt className="text-center text-hsl50 dark:text-hsl70 text-xs mt-1">
+                      Created: {formatCreatedDate(item.createdAt)}
+                    </Tt>
                   </View>
                 </View>
               </Pressable>
@@ -323,7 +404,9 @@ export default function ShoppingCartPage() {
       {lists.length === 0 && !ready && (
         <EmptyState
           title="Preparing Shopping List…"
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           accessibilityLabel="Shopping list is loading"
         />
       )}
@@ -335,7 +418,9 @@ export default function ShoppingCartPage() {
           description="We can't load your shopping lists right now. They're safe, try again when you're back online."
           retryLabel="Try Again"
           onRetry={onRefresh}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           accessibilityLabel="Offline — shopping lists unavailable"
         />
       )}
@@ -347,7 +432,9 @@ export default function ShoppingCartPage() {
           description="Check your connection and try again."
           retryLabel="Try Again"
           onRetry={onRefresh}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           accessibilityLabel="Error loading shopping lists"
         />
       )}
@@ -359,7 +446,9 @@ export default function ShoppingCartPage() {
           ctaLabel="Scan New Product"
           ctaIcon="barcode-scan"
           onCta={() => router.push("/(app)/(tabs)/scan")}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
           accessibilityLabel="No shopping lists"
         />
       )}

@@ -5,6 +5,8 @@ import {
   Pressable,
   RefreshControl,
   Platform,
+  KeyboardAvoidingView,
+  Keyboard,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -308,6 +310,15 @@ export default function ShoppingListDetailPage() {
 
   const currentList = lists.find((l) => l.listId === listId);
 
+  const handleBack = () => {
+    Keyboard.dismiss();
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(app)/(tabs)/cart");
+  };
+
   const selectProduct = (barcode: string) => {
     if (!barcode) return;
 
@@ -320,9 +331,12 @@ export default function ShoppingListDetailPage() {
       <Header />
 
       <View className="w-[95%] self-center mt-3 mb-2 flex-row items-center justify-between">
-        <BackButton />
+        <BackButton onPress={handleBack} />
 
-        <Tt className="text-xl font-interBold flex-1 text-center">
+        <Tt
+          className="text-xl font-interBold flex-1 text-center"
+          style={{ flexShrink: 1 }}
+        >
           {currentList?.listName ?? "Shopping List"}
         </Tt>
 
@@ -348,8 +362,8 @@ export default function ShoppingListDetailPage() {
                 setBulkActionsTop(y + height + 8);
               }}
             >
-              <View className="flex-row items-start justify-between">
-                <View>
+              <View className="flex-row flex-wrap items-start justify-between">
+                <View className="flex-1 mr-2" style={{ minWidth: 140 }}>
                   <Tt className="font-interSemiBold text-hsl30 dark:text-hsl90">
                     Planned items
                   </Tt>
@@ -358,7 +372,7 @@ export default function ShoppingListDetailPage() {
                   </Tt>
                 </View>
 
-                <View className="flex-row items-center">
+                <View className="flex-row flex-wrap items-center justify-end">
                   <Pressable
                     onPress={handleSelectAll}
                     className="px-2 py-1 rounded mr-2"
@@ -563,75 +577,84 @@ export default function ShoppingListDetailPage() {
 
       <ModalWrapper modalKey="editNote">
         {noteEditingItem && (
-          <View
-            className="flex-1 justify-center items-center px-6"
-            style={{
-              paddingTop: insets.top + 16,
-              paddingBottom: insets.bottom + 16,
-            }}
+          <KeyboardAvoidingView
+            className="flex-1"
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={insets.top}
           >
-            <View className="bg-white dark:bg-hsl15 rounded-2xl p-4 w-full">
-              <Tt className="font-interSemiBold text-lg mb-2">Edit note</Tt>
+            <ScrollView
+              contentContainerStyle={{
+                flexGrow: 1,
+                justifyContent: "center",
+                paddingHorizontal: 24,
+                paddingTop: insets.top + 16,
+                paddingBottom: insets.bottom + 16,
+              }}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View className="bg-white dark:bg-hsl15 rounded-2xl p-4 w-full">
+                <Tt className="font-interSemiBold text-lg mb-2">Edit note</Tt>
 
-              <Tt className="text-sm text-hsl40 dark:text-hsl80 mb-4">
-                {noteEditingItem.productName}
-              </Tt>
+                <Tt className="text-sm text-hsl40 dark:text-hsl80 mb-4">
+                  {noteEditingItem.productName}
+                </Tt>
 
-              <Input value={noteInput} onChangeText={setNoteInput} />
+                <Input value={noteInput} onChangeText={setNoteInput} />
 
-              <View className="h-3" />
+                <View className="h-3" />
 
-              <Button
-                title="Save"
-                onPress={async () => {
-                  if (listId && noteEditingItem) {
-                    await updateNote(
-                      String(listId),
-                      noteEditingItem.barcode,
-                      noteInput.trim() || null
-                    );
-                  }
+                <Button
+                  title="Save"
+                  onPress={async () => {
+                    if (listId && noteEditingItem) {
+                      await updateNote(
+                        String(listId),
+                        noteEditingItem.barcode,
+                        noteInput.trim() || null
+                      );
+                    }
 
-                  setNoteEditingItem(null);
-                  setNoteInput("");
-                  closeModal("editNote");
-                }}
-              />
+                    setNoteEditingItem(null);
+                    setNoteInput("");
+                    closeModal("editNote");
+                  }}
+                />
 
-              <View className="h-2" />
+                <View className="h-2" />
 
-              <Button
-                variant="outline"
-                title="Clear note"
-                onPress={async () => {
-                  if (listId && noteEditingItem) {
-                    await updateNote(
-                      String(listId),
-                      noteEditingItem.barcode,
-                      null
-                    );
-                  }
+                <Button
+                  variant="outline"
+                  title="Clear note"
+                  onPress={async () => {
+                    if (listId && noteEditingItem) {
+                      await updateNote(
+                        String(listId),
+                        noteEditingItem.barcode,
+                        null
+                      );
+                    }
 
-                  setNoteEditingItem(null);
-                  setNoteInput("");
-                  closeModal("editNote");
-                }}
-              />
+                    setNoteEditingItem(null);
+                    setNoteInput("");
+                    closeModal("editNote");
+                  }}
+                />
 
-              <View className="h-3" />
+                <View className="h-3" />
 
-              <Pressable
-                onPress={() => {
-                  setNoteEditingItem(null);
-                  setNoteInput("");
-                  closeModal("editNote");
-                }}
-                className="mt-1 items-center"
-              >
-                <Tt className="text-sm text-hsl40 dark:text-hsl80">Cancel</Tt>
-              </Pressable>
-            </View>
-          </View>
+                <Pressable
+                  onPress={() => {
+                    setNoteEditingItem(null);
+                    setNoteInput("");
+                    closeModal("editNote");
+                  }}
+                  className="mt-1 items-center"
+                >
+                  <Tt className="text-sm text-hsl40 dark:text-hsl80">Cancel</Tt>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
         )}
       </ModalWrapper>
 

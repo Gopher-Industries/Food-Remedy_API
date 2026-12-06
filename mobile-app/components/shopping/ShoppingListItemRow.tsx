@@ -127,19 +127,28 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                 </View>
               </Pressable>
 
-              <View className="flex-1 pr-2">
-                <Tt className={`font-interSemiBold ${textClassName}`}>
+              <View className="flex-1 pr-2" style={{ minWidth: 0 }}>
+                <Tt
+                  className={`font-interSemiBold ${textClassName}`}
+                  style={{ flexShrink: 1 }}
+                >
                   {productName}
                 </Tt>
 
                 {brand && (
-                  <Tt className="text-xs text-hsl40 dark:text-hsl80">
+                  <Tt
+                    className="text-xs text-hsl40 dark:text-hsl80"
+                    style={{ flexShrink: 1 }}
+                  >
                     {brand}
                   </Tt>
                 )}
 
-                <View className="flex-row items-center mt-1">
-                  <Tt className="text-xs text-hsl40 dark:text-hsl80">
+                <View className="flex-row flex-wrap items-center mt-1">
+                  <Tt
+                    className="text-xs text-hsl40 dark:text-hsl80"
+                    style={{ flexShrink: 1 }}
+                  >
                     Planned: {formatPlannedDate(plannedPurchaseDate)}
                   </Tt>
 
@@ -156,8 +165,8 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                   </Pressable>
                 </View>
 
-                <View className="flex-row items-center mt-2">
-                  <View className="flex-row items-center mr-3">
+                <View className="flex-row flex-wrap items-center mt-2">
+                  <View className="flex-row items-center mr-3 mb-1">
                     <Pressable
                       onPress={onDecreaseQuantity}
                       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -179,8 +188,11 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                     </Pressable>
                   </View>
 
-                  <View className="flex-row items-center flex-1">
-                    <Tt className="text-xs text-hsl40 dark:text-hsl80 flex-shrink">
+                  <View className="flex-row items-center flex-1" style={{ minWidth: 0 }}>
+                    <Tt
+                      className="text-xs text-hsl40 dark:text-hsl80 flex-shrink"
+                      style={{ flexShrink: 1 }}
+                    >
                       {note ? `Note: ${note}` : "Note: —"}
                     </Tt>
 
@@ -195,7 +207,7 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                 </View>
               </View>
 
-              <View className="flex-row items-center ml-2 self-center">
+              <View className="flex-row flex-wrap items-center justify-end ml-2 self-center">
                 {isOverdue && (
                   <View className="px-2 py-1 rounded-full bg-[#FF3F3F1A] mr-2">
                     <Tt className="text-[10px] text-[#FF3F3F] font-interSemiBold">
@@ -208,9 +220,9 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                   <Pressable
                     onPress={onAddToShoppingCart}
                     hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                    className={`px-3 py-2 rounded-xl mr-2 ${isInCart ? "bg-green-500" : "bg-[#FF3F3F]"}`}
+                    className={`px-2 py-2 rounded-xl mr-1 ${isInCart ? "bg-green-500" : "bg-[#FF3F3F]"}`}
                   >
-                    <Tt className="text-xs font-interSemiBold text-white">
+                    <Tt className="text-xs text-center font-interSemiBold text-white">
                       {isInCart ? "In Cart" : "Add to Cart"}
                     </Tt>
                   </Pressable>
