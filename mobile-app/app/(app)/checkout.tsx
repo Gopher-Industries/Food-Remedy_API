@@ -28,10 +28,23 @@ export default function CheckoutPage() {
     }
   }, [ready, listId, loadList]);
 
-  const checkedItems = currentItems.filter((i) => i.isChecked);
-  const shoppedSet = new Set(JSON.parse(shoppedBarcodes || "[]"));
-  const boughtItems = currentItems.filter((i) => shoppedSet.has(i.barcode));
-  const pendingItems = checkedItems.filter((i) => !shoppedSet.has(i.barcode));
+  // Get cart items and separate bought and pending items
+  const cartItems = currentItems.filter((i) => i.isChecked);
+  const shoppedSet = new Set<string>(
+    JSON.parse(shoppedBarcodes || "[]")
+  );
+  const boughtItems = cartItems.filter((i) =>
+    shoppedSet.has(i.barcode)
+  );
+
+  const pendingItems = cartItems.filter((i) =>
+    !shoppedSet.has(i.barcode)
+  );
+
+  const totalCount = cartItems.length;
+  const boughtCount = boughtItems.length;
+  const pendingCount = pendingItems.length;
+
 
   const getHighlight = (item: any) => {
     const product = item.product;
@@ -297,16 +310,57 @@ export default function CheckoutPage() {
         </Tt>
       </View>
 
+      {/* Shopping progress summary */}
       <View className="px-4 mt-4">
         <Tt
-          className={`text-lg font-interSemiBold ${
-            darkMode ? "text-white" : "text-hsl30"
-          }`}
+        className={`text-lg font-interSemiBold ${
+          darkMode ? "text-white" : "text-hsl30"
+        }`}
         >
           Product List
-        </Tt>
+          </Tt>
+
+          <Tt className="text-sm mt-2 text-hsl50 dark:text-hsl70">
+            {boughtCount} of {totalCount} {totalCount === 1 ? "item" : "items"} bought
+          </Tt>
+          <Tt className="text-sm mt-1 text-hsl50 dark:text-hsl70">
+              {pendingCount} {pendingCount === 1 ? "item" : "items"} pending
+          </Tt>
+
+          <View className="mt-3 h-2 rounded-full bg-hsl90 dark:bg-hsl20 overflow-hidden">
+                <View
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width:
+                  totalCount > 0
+                  ? `${(boughtCount / totalCount) * 100}%`
+                  : "0%",
+                }}
+              />
+          </View>
       </View>
 
+      {/* Show a message when the cart is empty */}
+      {totalCount === 0 && (
+        <View className="px-4 py-6 items-center">
+          <Tt
+           className={`text-base font-interSemiBold ${
+            darkMode ? "text-white" : "text-hsl30"
+           }`}
+          >
+            Your cart is empty
+          </Tt>
+
+          <Tt
+           className={`text-sm mt-2 text-center ${
+            darkMode ? "text-hsl70" : "text-hsl50"
+           }`}
+          >
+            Add items to your cart to review your shopping progress.
+          </Tt>
+        </View>
+      )}
+      {totalCount > 0 && (
       <View className="px-4 mt-4 space-y-6">
         <View>
           <Tt
@@ -356,7 +410,7 @@ export default function CheckoutPage() {
           </View>
         </View>
       </View>
-
+    )}
       <View
         className={`absolute bottom-0 left-0 right-0 px-4 py-3 border-t ${
           darkMode
@@ -365,12 +419,23 @@ export default function CheckoutPage() {
         }`}
         style={{ paddingBottom: insets.bottom + 8 }}
       >
+        {/* Return to the shopping cart */}
         <Pressable
-          onPress={() => router.replace("/")}
-          className="flex-row items-center justify-center py-3 rounded-xl bg-primary active:bg-red-600"
+         onPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+          }
+          else {
+            router.replace("/cart");
+          }
+        }}
+         className="flex-row items-center justify-center py-3 rounded-xl bg-primary active:bg-red-600"
         >
-          <Tt className="text-white font-interSemiBold text-sm">Go Home</Tt>
+          <Tt className="text-white font-interSemiBold text-sm">
+           Back to Cart
+          </Tt>
         </Pressable>
+
       </View>
     </Screen>
   );
