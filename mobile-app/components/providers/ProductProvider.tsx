@@ -1,3 +1,4 @@
+
 // Product Provider
 
 import { Product } from "@/types/Product";
@@ -112,8 +113,6 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
       const controller = new AbortController();
       abortRef.current = controller;
 
-
-
       try {
         const data = await getProductById(code);
 
@@ -123,7 +122,6 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
           addNotification("No product found for that barcode.", "n");
           return null;
         }
-
 
         return data;
       } catch (err: any) {

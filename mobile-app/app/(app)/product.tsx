@@ -215,7 +215,22 @@ export default function ProductTabsScreen() {
   };
 
   if (loading) return <SkeletonLoading />;
-  if (error) return <ErrorState />;
+  if (error) {
+  return (
+    <ErrorState
+      title="Unable to load product"
+      message="We couldn't load this product. Please try again."
+      onRetry={() => {
+        if (barcode) {
+          loadProductByBarcode(barcode, {
+            preferCache: false,
+            force: true,
+          });
+        }
+      }}
+    />
+  );
+}
   if (!currentProduct) return <EmptyState />;
 
   return (

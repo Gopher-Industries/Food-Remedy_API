@@ -346,9 +346,9 @@ export default function CheckoutPage() {
           </Tt>
         )}
         <Tt
-          className={`text-lg font-interSemiBold ${
-            darkMode ? "text-white" : "text-hsl30"
-          }`}
+        className={`text-lg font-interSemiBold ${
+          darkMode ? "text-white" : "text-hsl30"
+        }`}
         >
           Product List
         </Tt>
@@ -412,12 +412,16 @@ export default function CheckoutPage() {
         }`}
         style={{ paddingBottom: insets.bottom + 8 }}
       >
+        {/* Return to the shopping cart */}
         <Pressable
           onPress={() => router.replace("/(app)/(tabs)")}
           className="flex-row items-center justify-center py-3 rounded-xl bg-primary active:bg-red-600"
         >
-          <Tt className="text-white font-interSemiBold text-sm">Go Home</Tt>
+          <Tt className="text-white font-interSemiBold text-sm">
+           Back to Cart
+          </Tt>
         </Pressable>
+
       </View>
     </Screen>
   );

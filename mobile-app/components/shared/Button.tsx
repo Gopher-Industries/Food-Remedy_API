@@ -47,6 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
     <Pressable
       className={`${baseClasses} ${variantClasses} ${widthClasses} ${disabledClasses}`}
       onPress={handlePress}
+      disabled={disabled || loading}
     >
       {loading ? (
         <ActivityIndicator color={textColor} />
