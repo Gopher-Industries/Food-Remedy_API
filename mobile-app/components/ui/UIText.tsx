@@ -1,5 +1,10 @@
 import React from "react";
-import { Text, StyleProp, TextStyle } from "react-native";
+import {
+  AccessibilityRole,
+  Text,
+  StyleProp,
+  TextStyle,
+} from "react-native";
 import { usePreferences, FontSizeOption } from "@/components/providers/PreferencesProvider";
 import { useTheme } from "@/theme";
 
@@ -9,6 +14,7 @@ interface TtProps {
   style?: StyleProp<TextStyle>;
   children?: any;
   numberOfLines?: number;
+  accessibilityRole?: AccessibilityRole;
 }
 
 const mapUp: Record<string, string> = {

@@ -36,7 +36,10 @@ interface ProductContextType {
   loadProductByBarcode: (
     barcode: string,
     opts?: { preferCache?: boolean; force?: boolean }
-  ) => Promise<void>;
+  ) => Promise<Product | null>;
+
+  /** Loads a manually entered barcode and returns its product when found. */
+  lookupProductByBarcode: (barcode: string) => Promise<Product | null>;
 
   /** Network-only refresh for pull-to-refresh etc */
   refreshCurrentProduct: () => Promise<void>;
@@ -64,6 +67,7 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
   const lastBumpRef = useRef<{ barcode: string; t: number } | null>(null);
   // Keep an abort controller per request to cancel if id changes quickly
   const abortRef = useRef<AbortController | null>(null);
+  const skipAutomaticLoadRef = useRef<string | null>(null);
 
   const clearProduct = () => {
     setBarcode(null);
@@ -78,6 +82,7 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
     lastBumpRef.current = null;
     abortRef.current?.abort();
     abortRef.current = null;
+    skipAutomaticLoadRef.current = null;
   }, [ownerScope]);
 
   /**
@@ -149,12 +154,16 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
    * Load Product By Barcode
    */
   const loadProductByBarcode = useCallback(
-    async (code: string, opts?: { preferCache?: boolean; force?: boolean }) => {
+    async (
+      code: string,
+      opts?: { preferCache?: boolean; force?: boolean }
+    ): Promise<Product | null> => {
       const preferCache = opts?.preferCache ?? true;
       const force = opts?.force ?? false;
 
       setLoading(true);
       setError(null);
+      let product: Product | null = null;
       try {
         let showedCache = false;
 
@@ -163,15 +172,17 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
           const cached = await getHistoryItem(db, ownerScope, code);
           if (cached?.product) {
             setCurrentProduct(cached.product);
+            product = cached.product;
             showedCache = true;
           }
         }
 
         // 2) Only fetch if cache missing or force is true
         if (!showedCache || force) {
-          const fresh = await fetchRemote(code);
-          setCurrentProduct(fresh); // may be null if not found / error
+          product = await fetchRemote(code);
+          setCurrentProduct(product); // may be null if not found / error
         }
+        return product;
       } finally {
         setLoading(false);
       }
@@ -179,8 +190,24 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
     [db, isDbReady, ownerScope, fetchRemote]
   );
 
+  const lookupProductByBarcode = useCallback(
+    async (code: string): Promise<Product | null> => {
+      skipAutomaticLoadRef.current = code;
+      setBarcode(code);
+      return loadProductByBarcode(code);
+    },
+    [loadProductByBarcode]
+  );
+
   useEffect(() => {
     if (!barcode) return;
+
+    if (skipAutomaticLoadRef.current === barcode) {
+      skipAutomaticLoadRef.current = null;
+      return;
+    }
+
+    skipAutomaticLoadRef.current = null;
     loadProductByBarcode(barcode, { preferCache: true });
   }, [barcode]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -200,6 +227,7 @@ export const ProductProvider = ({ children }: { children: ReactNode }) => {
       value={{
         barcode,
         setBarcode,
+        lookupProductByBarcode,
         currentProduct,
         setCurrentProduct,
         loadProductByBarcode,
