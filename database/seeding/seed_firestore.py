@@ -12,6 +12,7 @@ import time
 import os
 import argparse
 import hashlib
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -382,6 +383,7 @@ def run(input_path: str, output_path: str, config: dict[str, Any]) -> dict[str, 
     # Main batch processing loop
     batches_processed = 0
     batches_failed = 0
+    failed_batches: list[dict[str, Any]] = []
 
     for i in range(resume_offset, total_records, batch_size):
         batch_idx = i // batch_size
@@ -467,6 +469,7 @@ def run(input_path: str, output_path: str, config: dict[str, Any]) -> dict[str, 
             checkpoint_mgr.mark_batch_failure(batch_idx, batch_error)
             progress.on_batch_failure(batch_number, batch_error, batch_start_time)
             batches_failed += 1
+            failed_batches.append({"batch": batch_number, "error": batch_error})
 
             # Do not advance past a gap. A later run resumes this exact batch.
             print(f"[ERROR] Batch {batch_number} exhausted retries. Seeding stopped.")
@@ -505,6 +508,44 @@ def run(input_path: str, output_path: str, config: dict[str, Any]) -> dict[str, 
     else:
         print("[ERROR] Seeded-data evidence was not written because the run failed.")
 
+        # DB083: persist a machine-readable run report next to the seed evidence,
+    # so every completed run (dry-run or real) leaves a structured artifact.
+    report_path = os.path.join(os.path.dirname(output_path), "seed_run_report.json")
+    run_report = {
+        "schema": "food-remedy-seed-run-report-v1",
+        "ticket": "DB083",
+        "status": "failed" if batches_failed else "completed",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "dry_run": dry_run,
+        "duration_seconds": round(summary["elapsed_seconds"], 3),
+        "input": {
+            "path": _repo_relative_for_metadata(input_path),
+            "sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+            "records_in": total_records,
+        },
+        "output": {
+            "path": out_meta,
+            "evidence_written": not batches_failed,
+        },
+        "config": {
+            "batch_size": batch_size,
+            "writes_per_second_limit": writes_per_second_limit,
+            "max_retries": max_retries,
+            "validate_before_seed": bool(config.get("validate_before_seed")),
+            "subset": subset,
+        },
+        "batches": summary["batches"],
+        "documents": summary["documents"],
+        "success_rate_pct": round(summary["success_rate_pct"], 2),
+        "throughput": summary["throughput"],
+        "failed_batches": failed_batches,
+    }
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as rf:
+        json.dump(run_report, rf, indent=2, ensure_ascii=False)
+        rf.write(chr(10))
+    print(f"Run report written to: {_repo_relative_for_metadata(report_path)}")
+    
     return {
         "processed": summary["documents"]["total"],
         "failures": summary["batches"]["failed"],
