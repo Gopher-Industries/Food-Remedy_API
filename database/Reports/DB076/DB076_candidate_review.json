@@ -1,0 +1,1135 @@
+{
+  "scope": "Review of 55 provided candidate records only; not a complete allergen assessment or release approval.",
+  "summary": {
+    "hold": 12,
+    "direct_evidence": 30,
+    "trace_only": 13
+  },
+  "policy": "Do not interpret absent evidence as absence of allergens. Keep unresolved records Unknown; require verified release consumer handling of incomplete lists and cross-contact before applying changes. No live product labels were verified.",
+  "records": [
+    {
+      "barcode": "0073390000165",
+      "productName": "Mentos Fruit",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Unknown"
+      ],
+      "raw_detector_results": [
+        [
+          "Gluten",
+          "Milk"
+        ]
+      ],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [
+        "Gluten"
+      ],
+      "reason": "Raw ingredients differ materially from seeding ingredients (wheat syrup versus corn glucose syrup). Raw gluten declaration supports a hazard in that record only; cocoa butter is not evidence of milk. Verify formula/version identity.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json",
+        "openfoodfacts-australia.jsonl"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "26069845",
+      "productName": "Chipotles",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Egg"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Product name Chipotles and ingredient text Barn Laid Eggs are inconsistent; verify product identity.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "26308227",
+      "productName": "HasNO Gluten Free Corn Flakes",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Trace field lists nuts and peanuts. Peanuts are detected but generic nuts remain unrepresented; confirm trace semantics and nut identity.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "3016570001030",
+      "productName": "75CL Champagne Brut Reserve Taittinger",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares sulphur-dioxide-and-sulphites and ingredient text states sulfites.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "30417700",
+      "productName": "firm tofu",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Soy"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly lists soybeans.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "3043700103821",
+      "productName": "Cordon Rouge",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares sulphur-dioxide-and-sulphites and ingredient text states sulfites.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "4088700034415",
+      "productName": "bbq sauce",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly states contains sulphites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "6001092500052",
+      "productName": "Mrs H.S.Balls Original Recipe Chutney",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text lists sulphur dioxide; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "7804659650066",
+      "productName": "not milk",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts",
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Trace field lists nuts, peanuts and soybeans; generic nuts remain unrepresented.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "8006050090239",
+      "productName": "Balsamic Vinegar of Modena (1 Leaf)",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains sulfites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "8006050090352",
+      "productName": "Balsamic Vinegar of Modena (1 Leaf)",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source allergen tag declares sulphur-dioxide-and-sulphites; ingredient text lists Schwefeldioxid (sulphur dioxide).",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "8006050099294",
+      "productName": "Cremoso",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains sulphites; source allergen tag agrees. Some other ingredient text appears noisy.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "8410036009090",
+      "productName": "Freixenet",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contient sulfites; source declaration and trace field agree.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "8850367991723",
+      "productName": "Coconut Water",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Sulphites appear only in the trace field; do not describe as a confirmed ingredient.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300614000603",
+      "productName": "COTT CORD COOLA",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains sulphites and source tag agrees.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300614000801",
+      "productName": "Apple & blackcurrent cordial",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text lists sodium metabisulphite; trace field also reports sulphites. No concentration is established.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300614001228",
+      "productName": "Zero sugar lime cordial",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains sulphites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300614001242",
+      "productName": "Cottee’s zero sugar raspberry flavoured cordial",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains sulphites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300619571719",
+      "productName": "Jelly Lite Vanilla Berry",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text lists sulphites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300633214753",
+      "productName": "white spelt flour",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [
+        "Gluten"
+      ],
+      "reason": "Spelt flour is positive gluten-related evidence; Soy appears in traces only. Proposed list omits Gluten.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300652012248",
+      "productName": "Smooth Peanut Butter",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares peanuts; French ingredient text lists roasted peanuts.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300652012255",
+      "productName": "Crunchy Peanut Butter",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares peanuts; French ingredient text lists roasted peanuts.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300652122671",
+      "productName": "Natural Crunchy Peanut Butter",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly lists freshly roasted peanuts (100%).",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300652125726",
+      "productName": "Natural Smooth Peanut Butter",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares peanuts; French ingredient text lists roasted peanuts (100%).",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300657234904",
+      "productName": "Heinz Beanz Salt Reduced",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Soybeans appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9300657235109",
+      "productName": "Heinz beans no sugar",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Soybeans appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310006004041",
+      "productName": "SPC Salt Reduced Baked Beans",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text says may contain soybeans; both trace fields agree.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012032854",
+      "productName": "MasterFoods Reduced Salt Tomato Sauce",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Trace field says manufactured on equipment that processes peanuts; cross-contact evidence only.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012036500",
+      "productName": "Masterfood Honey BBQ MARINADE 375g",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text is garbled around equipment and peanuts; verify original label and whether warning is cross-contact.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012037323",
+      "productName": "Mexican Style Brown Rice",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Soy"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly states contains soy and source allergen tag lists soybeans; xanthan is an unmapped source tag.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012038771",
+      "productName": "Pasta Sauce Bolognese",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Peanuts appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012039587",
+      "productName": "Tomato, onion and roast garlic Pasta Sauce",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Peanuts appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012040477",
+      "productName": "Kantong Pineapple Sweet and Sour",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text reports equipment that processes peanuts; cross-contact evidence only, text contains transcription noise.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012048992",
+      "productName": "Tomato sauce",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Peanuts appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310012055433",
+      "productName": "Fiery Chilli Garlic & Paprika Pasta Sauce",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Peanuts appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310016803054",
+      "productName": "Calippo",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [
+        "Tree Nuts"
+      ],
+      "reason": "Ingredient text explicitly reports possible presence of both tree nuts and peanuts. Proposed list omits Tree Nuts; both are cross-contact evidence.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310047010513",
+      "productName": "Beurre",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Soy"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Source declares soybeans; French ingredient text lists soy in an emulsifier.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310047216830",
+      "productName": "Balsamic vinegar",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text lists sulphites; source allergen tag agrees.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310080101933",
+      "productName": "Icy Pole Lemonade",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Trace field lists nuts and peanuts; generic nuts remain unrepresented.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310155009300",
+      "productName": "Pulse Paste made from Red Lentils",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Soybeans appear only in the trace field.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310179005630",
+      "productName": "Morning Fresh",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient and source tag support sulphites, but product name alone does not establish product identity/category; verify against source metadata.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310179188166",
+      "productName": "Lemon Cordial",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly states contains sulphites; source tag agrees.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310182300067",
+      "productName": "Chicken Flavour Thai Noodle Soup",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Soy"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains soy; source declares soybeans.",
+      "source_files": [
+        "database/seeding/products_30k_40k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310246048232",
+      "productName": "Dried Apricots",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Sulphites appear only in the trace field; ingredient text lists unspecified preservatives.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310371143147",
+      "productName": "Buderim Naked ginger",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "trace_only",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text says may contain sulphites; cross-contact evidence only.",
+      "source_files": [
+        "database/seeding/products_20k_30k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310598000346",
+      "productName": "Cocoa Bombs Breakfast Cereal",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Trace field lists nuts and sulphites; generic nuts remain unrepresented.",
+      "source_files": [
+        "database/seeding/products_10k_20k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9310885115470",
+      "productName": "Peanut & Cacao Spread All Natural Certified Organic",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly lists peanuts.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9311394001162",
+      "productName": "12 Extra Large Eggs",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Egg"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Egg"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly lists eggs.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9313727001016",
+      "productName": "Tempeh organic",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Soy"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly lists soybeans (44%).",
+      "source_files": [
+        "database/seeding/products_30k_40k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9343797000008",
+      "productName": "Apple Cider",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains minimal sulphites; apple source tag is outside the currently configured categories. No concentration is established.",
+      "source_files": [
+        "database/seeding/products_30k_40k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9343797000039",
+      "productName": "Pear Cider",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text states contains minimal sulphites. No concentration is established.",
+      "source_files": [
+        "database/seeding/products_30k_40k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9346758002295",
+      "productName": "Salted caramel frozen dessert plant based",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Egg",
+        "Peanuts",
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [
+        "Milk"
+      ],
+      "reason": "Trace field explicitly lists eggs, milk, nuts, peanuts and soybeans; proposed list omits Milk and generic nuts remain unrepresented. Dairy-free text does not negate a trace warning.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9348082000046",
+      "productName": "White Wine Vinegar",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Sulphites"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Sulphites"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly states contains sulphites.",
+      "source_files": [
+        "database/seeding/products_50k+.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9369999803025",
+      "productName": "Inside/out Almond milk",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Soy"
+      ],
+      "raw_detector_results": [],
+      "review_status": "hold",
+      "direct_evidence_candidate": [],
+      "additional_positive_evidence_to_review": [
+        "Tree Nuts"
+      ],
+      "reason": "Ingredient text explicitly lists almonds (14%) and source tag lists nuts; Soy appears in traces. Proposed list omits Tree Nuts.",
+      "source_files": [
+        "database/seeding/products_0k_10k.json"
+      ],
+      "release_approved": false
+    },
+    {
+      "barcode": "9421904667525",
+      "productName": "Smoochy Peanut Butter",
+      "original": [
+        "Unknown"
+      ],
+      "detector_proposed": [
+        "Peanuts"
+      ],
+      "raw_detector_results": [],
+      "review_status": "direct_evidence",
+      "direct_evidence_candidate": [
+        "Peanuts"
+      ],
+      "additional_positive_evidence_to_review": [],
+      "reason": "Ingredient text explicitly states contains peanuts; source tag agrees.",
+      "source_files": [
+        "database/seeding/products_30k_40k.json"
+      ],
+      "release_approved": false
+    }
+  ]
+}
