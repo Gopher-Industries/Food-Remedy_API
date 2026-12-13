@@ -53,6 +53,19 @@ def main():
                         'commit': row.get('Commit', ''), 'blob': obj,
                         'line': row.get('StartLine'), 'status': 'pending-owner-triage'}
                 item['id'] = hashlib.sha256(json.dumps(item, sort_keys=True).encode()).hexdigest()[:20]
+                # DB078: Distinguish findings without exposing matched text.
+                item['end_line'] = row.get('EndLine')
+                item['start_column'] = row.get('StartColumn')
+                item['end_column'] = row.get('EndColumn')
+                identity = {
+                    'id': item['id'],
+                    'end_line': item['end_line'],
+                    'start_column': item['start_column'],
+                    'end_column': item['end_column']
+                }
+                item['occurrence_id'] = hashlib.sha256(
+                    json.dumps(identity, sort_keys=True).encode()
+                ).hexdigest()
                 report['findings'].append(item)
             raw.unlink(missing_ok=True)
             return result.returncode, rows
