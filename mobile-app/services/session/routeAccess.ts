@@ -1,8 +1,8 @@
 export type AppRouteAccess = "public" | "authenticated";
 
+
 const PUBLIC_APP_ROUTES = new Set([
   "/scan",
-  "/search",
   "/product",
   "/emptyState",
   "/errorState",
