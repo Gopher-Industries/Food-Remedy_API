@@ -365,6 +365,7 @@ export default function ScanPage() {
             </View>
 
             {/* Allergen Toggle Button */}
+            {sessionType !== "guest" && (
             <View className="absolute left-4 top-2">
               <Pressable
                 onPress={() => {
@@ -393,7 +394,7 @@ export default function ScanPage() {
                   </>
                 )}
               </Pressable>
-            </View>
+            </View> )}
 
             {/* Choose Barcode Image Button */}
             <View className="absolute bottom-28 self-center">
@@ -409,7 +410,7 @@ export default function ScanPage() {
           </Pressable>
         )}
 
-        {permission?.granted && (
+        {permission?.granted && sessionType !== "guest" && (
           <ProductSearchTab collapsed={collapseSheet} />
         )}
       </ScrollView>
