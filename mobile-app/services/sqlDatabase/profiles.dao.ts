@@ -114,6 +114,7 @@ export async function upsertDemographicsProfile(
       created_at, updated_at
     ) VALUES ('demographics',?,?,?,1,'demographics',0,'','[]','[]','[]','[]',?,?,?,?,?)
     ON CONFLICT(profile_id) DO UPDATE SET
+      user_id=excluded.user_id,
       age_band=excluded.age_band,
       sex=excluded.sex,
       guardrail_level=excluded.guardrail_level,

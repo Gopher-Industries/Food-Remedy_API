@@ -1,7 +1,7 @@
 // mobile-app/components/providers/AuthProvider.tsx
 // Auth Provider 
 
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { signInWithEmail, signOutUser } from "@/services";
 import { useNotification } from "./NotificationProvider";
 import { onAuthStateChanged, sendEmailVerification, User } from "firebase/auth";
@@ -42,26 +42,51 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [emailVerified, setEmailVerified] = useState(false);
   const [sessionType, setSessionType] = useState<SessionType>("restoring");
   const [pendingRoute, setPendingRouteState] = useState<string | null>(null);
+  const signInInFlightRef = useRef(false);
+  const authStateSequenceRef = useRef(0);
 
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      const authenticatedUser = user && !user.isAnonymous ? user : null;
-      setUser(authenticatedUser);
-      if (user && !user.isAnonymous) {
-        setEmailVerified(user.emailVerified);
-        setSessionType("authenticated");
-        await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
-      } else {
-        setEmailVerified(false);
-        const persistedSession = await AsyncStorage.getItem(SESSION_STORAGE_KEY);
-        setSessionType(persistedSession === "guest" ? "guest" : "unauthenticated");
-      }
-      setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      const sequence = ++authStateSequenceRef.current;
+      void (async () => {
+        const authenticatedUser = user && !user.isAnonymous ? user : null;
+        let persistedSession: string | null = null;
+        try {
+          if (authenticatedUser) {
+            await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
+          } else {
+            persistedSession = await AsyncStorage.getItem(
+              SESSION_STORAGE_KEY
+            );
+          }
+          if (sequence !== authStateSequenceRef.current) return;
+          setUser(authenticatedUser);
+          setEmailVerified(authenticatedUser?.emailVerified ?? false);
+          setSessionType(
+            authenticatedUser
+              ? "authenticated"
+              : persistedSession === "guest"
+                ? "guest"
+                : "unauthenticated"
+          );
+        } catch (error) {
+          if (sequence !== authStateSequenceRef.current) return;
+          console.error("Failed to restore session state:", error);
+          setUser(authenticatedUser);
+          setEmailVerified(authenticatedUser?.emailVerified ?? false);
+          setSessionType(
+            authenticatedUser ? "authenticated" : "unauthenticated"
+          );
+          addNotification("Unable to restore your saved session.", "e");
+        } finally {
+          if (sequence === authStateSequenceRef.current) setLoading(false);
+        }
+      })();
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [addNotification]);
 
   useEffect(() => {
   if (sessionType === "authenticated" && user?.uid) {
@@ -114,24 +139,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
    * @returns 
    */
   const handleSignIn = async (email: string, password: string): Promise<string> => {
-    const validEmail = email.trim().toLowerCase();
-    const validPassword = password.trim();
-
-    if (!validEmail || !validPassword) {
-      return "Enter a valid Email and Password";
+    if (signInInFlightRef.current) {
+      return "Sign-in is already in progress. Please wait.";
     }
 
+    const validEmail = email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(validEmail)) {
+      return "Enter a valid email address.";
+    }
+    if (!password.trim()) {
+      return "Enter your password.";
+    }
+
+    signInInFlightRef.current = true;
     try {
-      const status = await signInWithEmail(validEmail, validPassword);
-      if ("success" in status && !status.success) {
-        return status.message!;
+      const status = await signInWithEmail(validEmail, password);
+      if (!status.success) {
+        return status.message ?? "Unable to sign in. Please try again.";
       }
 
       await completeAuthentication();
       return "";
     } catch (error: any) {
-      console.error("Error signing in: ", error)
-      return "Unexpected Error Occured";
+      console.error("Error signing in:", error);
+      return "Unable to sign in. Please try again.";
+    } finally {
+      signInInFlightRef.current = false;
     }
   };
 

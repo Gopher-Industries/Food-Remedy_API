@@ -177,13 +177,6 @@ async function recoverExistingEmailUser(
     }
 
     return { success: true };
-
-    return await provisionEmailUser(
-      userCredential.user,
-      firstName,
-      lastName,
-      email
-    );
   } catch (error) {
     console.error("Registration recovery failed:", error);
 

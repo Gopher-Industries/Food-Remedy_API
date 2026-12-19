@@ -1,6 +1,6 @@
 ﻿// Initial App Onboarding
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { View, useWindowDimensions, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, {
@@ -18,6 +18,7 @@ import {
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useTheme } from "@/theme";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { useNotification } from "@/components/providers/NotificationProvider";
 
 const ANIMATION_DURATION = 350;
 
@@ -26,29 +27,53 @@ export default function InitialOnboarding() {
   const { completeOnboarding } = useOnboarding();
   const theme = useTheme();
   const { enterGuestMode } = useAuth();
+  const { addNotification } = useNotification();
   const { width: screenWidth } = useWindowDimensions();
   
   const [currentScreen, setCurrentScreen] = useState<1 | 2 | 3>(1);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const animationInFlightRef = useRef(false);
+  const actionInFlightRef = useRef(false);
   
   // Shared value for slide position (0 = screen 1, 1 = screen 2, 2 = screen 3)
   const slidePosition = useSharedValue(0);
 
+  const finishAnimation = useCallback((targetScreen: 1 | 2 | 3) => {
+    setCurrentScreen(targetScreen);
+    animationInFlightRef.current = false;
+  }, []);
+
   const animateToScreen = useCallback((targetScreen: 1 | 2 | 3) => {
-    if (isAnimating) return;
-    setIsAnimating(true);
+    if (animationInFlightRef.current) return;
+    animationInFlightRef.current = true;
     
     const targetPosition = targetScreen - 1;
     slidePosition.value = withTiming(targetPosition, {
       duration: ANIMATION_DURATION,
       easing: Easing.bezier(0.25, 0.1, 0.25, 1),
     }, (finished) => {
-      if (finished) {
-        runOnJS(setCurrentScreen)(targetScreen);
-        runOnJS(setIsAnimating)(false);
-      }
+      runOnJS(finishAnimation)(finished ? targetScreen : currentScreen);
     });
-  }, [isAnimating, slidePosition]);
+  }, [currentScreen, finishAnimation, slidePosition]);
+
+  const completeAndNavigate = useCallback(
+    async (navigate: () => void | Promise<void>) => {
+      if (actionInFlightRef.current) return;
+      actionInFlightRef.current = true;
+      try {
+        await completeOnboarding();
+        await navigate();
+      } catch (error) {
+        console.error("Could not complete onboarding:", error);
+        addNotification(
+          "Could not save your onboarding progress. Please try again.",
+          "e"
+        );
+      } finally {
+        actionInFlightRef.current = false;
+      }
+    },
+    [addNotification, completeOnboarding]
+  );
 
   // Screen 1 handlers
   const handleGetStarted = () => {
@@ -56,9 +81,10 @@ export default function InitialOnboarding() {
   };
 
   const handleContinueAsGuest = async () => {
-    await completeOnboarding();
-    await enterGuestMode();
-    router.replace("/(app)/(tabs)/scan");
+    await completeAndNavigate(async () => {
+      await enterGuestMode();
+      router.replace("/(app)/(tabs)/scan");
+    });
   };
 
   // Screen 2 handlers
@@ -67,24 +93,20 @@ export default function InitialOnboarding() {
   };
 
   const handleScreen2Skip = async () => {
-    await completeOnboarding();
-    router.replace("/login");
+    await completeAndNavigate(() => router.replace("/login"));
   };
 
   // Screen 3 handlers
   const handleScreen3GetStarted = async () => {
-    await completeOnboarding();
-    router.replace("/login");
+    await completeAndNavigate(() => router.replace("/login"));
   };
 
   const handleContinueWithoutAccount = async () => {
-    await completeOnboarding();
-    router.replace("/login");
+    await completeAndNavigate(() => router.replace("/login"));
   };
 
   const handleScreen3Skip = async () => {
-    await completeOnboarding();
-    router.replace("/login");
+    await completeAndNavigate(() => router.replace("/login"));
   };
 
   // Animated styles for each screen

@@ -9,8 +9,16 @@ import { Status } from '@/types/Status';
  * @returns 
  */
 export default async function signInWithEmail(email: string, password: string): Promise<Status> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return { success: false, message: 'Enter a valid email address.' };
+  }
+  if (!password.trim()) {
+    return { success: false, message: 'Enter your password.' };
+  }
+
   try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(auth, normalizedEmail, password);
 
     // if (!userCredential.user.emailVerified) {
     //   return { success: false, message: 'Please verify your email before logging in.' }
@@ -20,7 +28,7 @@ export default async function signInWithEmail(email: string, password: string): 
   } catch (error: any) {
 
     if (error.code === 'auth/invalid-email') {
-      return { success: false, message: 'Invalid Email' };
+      return { success: false, message: 'Enter a valid email address.' };
     } else if (error.code === 'auth/wrong-password') {
       return { success: false, message: 'Incorrect Password' };
     } else if (error.code === 'auth/user-not-found') {
