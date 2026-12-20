@@ -113,7 +113,7 @@ export default function ProductTabsScreen() {
   };
 
   const selectTab = (tab: TabKey) => {
-    if (sessionType === "guest" && tab === "For you") {
+    if (sessionType === "guest" && tab !== "Nutrients") {
       router.push("/(app)/(tabs)/profiles");
       return;
     }
@@ -194,7 +194,10 @@ export default function ProductTabsScreen() {
   const primaryBtnText = "text-white";
 
   const renderTabContent = () => {
-    switch (activeTab) {
+    if (sessionType === "guest") {
+      return <NutrientsTab product={currentProduct} />;
+    }
+    switch (activeTab){
       case "Nutrients":
         return <NutrientsTab product={currentProduct} />;
 

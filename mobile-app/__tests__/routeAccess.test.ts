@@ -1,11 +1,12 @@
+
 import { getAppRouteAccess, normalizePath } from "@/services/session/routeAccess";
 
 describe("guest route access", () => {
   it.each([
     "/scan",
     "/(app)/(tabs)/scan",
-    "/search",
     "/product",
+    "/(app)/product",
     "/emptyState",
     "/errorState",
     "/skeletonLoading",
@@ -15,7 +16,10 @@ describe("guest route access", () => {
 
   it.each([
     "/",
+    "/search",
+    "/(app)/search",
     "/cart",
+    "/(app)/(tabs)/cart",
     "/checkout",
     "/lists/abc",
     "/profiles",
