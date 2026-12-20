@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   View,
   ScrollView,
@@ -39,6 +39,7 @@ const ProfileCreateForm = () => {
   const [submitting, setSubmitting] = useState(false);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [deletingAvatar, setDeletingAvatar] = useState(false);
+  const submissionInFlightRef = useRef(false);
 
   const toggle = useCallback(
     (setter: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {
@@ -76,6 +77,8 @@ const ProfileCreateForm = () => {
   }, [addNotification]);
 
   const handleSave = async () => {
+    if (submissionInFlightRef.current) return false;
+
     const nAge = Number(age);
 
     if (!name.trim()) {
@@ -88,6 +91,7 @@ const ProfileCreateForm = () => {
       return false;
     }
 
+    submissionInFlightRef.current = true;
     try {
       setSubmitting(true);
 
@@ -104,6 +108,8 @@ const ProfileCreateForm = () => {
         dietaryForm: selectedDietaries,
       });
 
+      let cloudSyncFailed = false;
+
       if (avatarUri && user?.uid) {
         try {
           await uploadProfileAvatar(user.uid, created.profileId, avatarUri);
@@ -116,13 +122,19 @@ const ProfileCreateForm = () => {
         try {
           await upsertUserProfile(user.uid, created.profileId, created);
         } catch (e) {
-          console.warn("Firestore profile save failed:", e);
+          console.error("Firestore profile save failed:", e);
+          cloudSyncFailed = true;
         }
       }
 
       await refresh();
 
-      addNotification("Profile created successfully.", "s");
+      addNotification(
+        cloudSyncFailed
+          ? "Profile saved on this device, but could not be synced to your account."
+          : "Profile created successfully.",
+        cloudSyncFailed ? "e" : "s"
+      );
       return true;
     } catch (err: any) {
       console.error(err);
@@ -130,6 +142,7 @@ const ProfileCreateForm = () => {
       return false;
     } finally {
       setSubmitting(false);
+      submissionInFlightRef.current = false;
     }
   };
 

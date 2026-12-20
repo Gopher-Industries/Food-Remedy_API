@@ -60,12 +60,8 @@ export function useOnboarding() {
   }, []);
 
   const completeOnboarding = async () => {
-    try {
-      await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
-      publish(true);
-    } catch (error) {
-      console.error('Error saving onboarding status:', error);
-    }
+    await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+    publish(true);
   };
 
   const resetOnboarding = async () => {

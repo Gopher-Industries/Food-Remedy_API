@@ -7,6 +7,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { useEffect, useMemo } from "react";
 import LoginRequiredPrompt from "@/components/authentication/LoginRequiredPrompt";
 import { getAppRouteAccess } from "@/services/session/routeAccess";
+import { getProfileGateRedirect } from "@/services/session/profileGate";
 
 export default function AppLayout() {
   const {
@@ -64,21 +65,9 @@ export default function AppLayout() {
 
   if (gate === "loading") return <LoadingPage />;
 
-  if (gate === "needs-onboarding" && pathname !== "/onboarding") {
-    return <Redirect href="/onboarding" />;
-  }
-
-  // if (
-  //   gate === "needs-demographics" &&
-  //   pathname !== "/demographics"
-  //   // pathname !== "/nutritionalProfiles"
-  //   // !pathname.startsWith("/(apps)/(tabs)")
-  // ) {
-  //   return <Redirect href="/demographics" />;
-  // }
-
-  if (gate === "ready" && pathname === "/onboarding") {
-    return <Redirect href="/(app)/(tabs)" />;
+  const profileGateRedirect = getProfileGateRedirect(gate, pathname);
+  if (profileGateRedirect) {
+    return <Redirect href={profileGateRedirect as never} />;
   }
 
   return <AppStack />;

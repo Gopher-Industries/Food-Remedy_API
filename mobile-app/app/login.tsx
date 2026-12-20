@@ -1,6 +1,6 @@
 // Login Page tsx
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Pressable,
@@ -12,7 +12,7 @@ import {
   AccessibilityInfo,
   Image,
 } from "react-native";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import Input from "@/components/ui/UIInput";
 import { Button } from "@/components/shared/Button";
 import IconGeneral from "@/components/icons/IconGeneral";
@@ -34,7 +34,7 @@ import { CaptchaVerificationError } from "@/services/security/verifyCaptchaToken
 
 
 export default function LoginPage() {
-  const { loading, handleSignIn } = useAuth();
+  const { loading, handleSignIn, sessionType } = useAuth();
   const { addNotification } = useNotification();
   const { openModal } = useModalManager();
   const theme = useTheme();
@@ -44,6 +44,17 @@ export default function LoginPage() {
   const [loadingLogin, setLoadingLogin] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [captchaVisible, setCaptchaVisible] = useState<boolean>(false);
+  const loginSubmissionRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      !loading &&
+      sessionType === "authenticated" &&
+      !loginSubmissionRef.current
+    ) {
+      router.replace("/(app)/(tabs)");
+    }
+  }, [loading, sessionType]);
 
   /**
    * Handle Log In
@@ -51,7 +62,6 @@ export default function LoginPage() {
    */
   const proceedLogin = async (captchaToken?: string) => {
     try {
-      setLoadingLogin(true);
       setErrorMessage("");
 
       const response = await signInWithCaptchaGate({
@@ -69,17 +79,31 @@ export default function LoginPage() {
       if (error instanceof CaptchaVerificationError) {
         setErrorMessage("Captcha verification failed. Please try again.");
       } else {
-        console.error("Login failed");
-        addNotification("Login Error Occurred", "e");
+        console.error("Login failed:", error);
+        setErrorMessage("Unable to sign in. Please try again.");
       }
     } finally {
       setLoadingLogin(false);
+      loginSubmissionRef.current = false;
     }
   };
 
   const handleLogin = async () => {
-    // Only show captcha on user-initiated login
+    if (loginSubmissionRef.current || loading || loadingLogin) return;
+
     setErrorMessage("");
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setErrorMessage("Enter a valid email address.");
+      return;
+    }
+    if (!password.trim()) {
+      setErrorMessage("Enter your password.");
+      return;
+    }
+
+    loginSubmissionRef.current = true;
+    setLoadingLogin(true);
     if (CAPTCHA_ENABLED) {
       setCaptchaVisible(true);
       return;
@@ -168,7 +192,7 @@ export default function LoginPage() {
               {/* Email Input */}
               <Input
                 className="py-3 mt-8 "
-                placeholder="Email or Username"
+                placeholder="Email"
                 value={email}
                 onChangeText={(nextEmail) =>
                   handleLoginFieldChange("email", nextEmail, setEmail, setErrorMessage)
@@ -298,6 +322,7 @@ export default function LoginPage() {
         onCancel={() => {
           setCaptchaVisible(false);
           setLoadingLogin(false);
+          loginSubmissionRef.current = false;
           setErrorMessage("Please complete the captcha to continue");
         }}
       />

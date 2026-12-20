@@ -49,6 +49,26 @@ describe('Authentication Services Mappings', () => {
   });
 
   describe('signInWithEmail', () => {
+    it('rejects invalid email before calling Firebase', async () => {
+      const result = await signInWithEmail('not-an-email', 'password123');
+
+      expect(result).toEqual({
+        success: false,
+        message: 'Enter a valid email address.',
+      });
+      expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
+    });
+
+    it('requires a password before calling Firebase', async () => {
+      const result = await signInWithEmail('test@example.com', '');
+
+      expect(result).toEqual({
+        success: false,
+        message: 'Enter your password.',
+      });
+      expect(signInWithEmailAndPassword).not.toHaveBeenCalled();
+    });
+
     it('should return success: true on valid sign in', async () => {
       (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({
         user: { uid: 'test-user-id', email: 'test@example.com' },
@@ -60,14 +80,31 @@ describe('Authentication Services Mappings', () => {
       expect(result).toEqual({ success: true });
     });
 
+    it('normalizes email without trimming the password', async () => {
+      (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({
+        user: { uid: 'test-user-id', email: 'test@example.com' },
+      });
+
+      await signInWithEmail(' Test@Example.com ', ' password123 ');
+
+      expect(signInWithEmailAndPassword).toHaveBeenCalledWith(
+        expect.anything(),
+        'test@example.com',
+        ' password123 '
+      );
+    });
+
     it('should map auth/invalid-email error code', async () => {
       (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce({
         code: 'auth/invalid-email',
       });
 
-      const result = await signInWithEmail('invalid-email', 'password123');
+      const result = await signInWithEmail('test@example.com', 'password123');
 
-      expect(result).toEqual({ success: false, message: 'Invalid Email' });
+      expect(result).toEqual({
+        success: false,
+        message: 'Enter a valid email address.',
+      });
     });
 
     it('should map auth/wrong-password error code', async () => {
