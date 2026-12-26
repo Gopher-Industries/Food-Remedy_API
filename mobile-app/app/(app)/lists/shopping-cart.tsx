@@ -9,6 +9,19 @@ import Screen from "@/components/layout/Screen";
 import Header from "@/components/layout/Header";
 import IconGeneral from "@/components/icons/IconGeneral";
 import { useShoppingList } from "@/hooks/useShoppingList";
+import { getShoppingListRecurrenceLabel } from "@/services/sqlDatabase/shoppingListRecurrence";
+
+const formatPlannedDate = (value: string) => {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T00:00:00`)
+    : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 export default function ShoppingCartDetailPage() {
   const { listId } = useLocalSearchParams<{ listId: string }>();
@@ -178,6 +191,14 @@ export default function ShoppingCartDetailPage() {
                 {!!item.brand && (
                   <Tt className="text-hsl50 dark:text-hsl70 text-xs mt-0.5">
                     {item.brand}
+                  </Tt>
+                )}
+                {item.plannedPurchaseDate && (
+                  <Tt className="text-hsl50 dark:text-hsl70 text-xs mt-0.5">
+                    Planned: {formatPlannedDate(item.plannedPurchaseDate)}
+                    {item.recurrenceInterval
+                      ? ` · Repeats ${getShoppingListRecurrenceLabel(item.recurrenceInterval)}`
+                      : ""}
                   </Tt>
                 )}
                 {!!item.note && (

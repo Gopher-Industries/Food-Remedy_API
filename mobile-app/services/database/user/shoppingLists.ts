@@ -139,6 +139,9 @@ export async function addItemToListFirestore(
         productJson: JSON.stringify(product ?? null),
         addedAt: now,
         updatedAt: now,
+        plannedPurchaseDate: null,
+        recurrenceInterval: null,
+        recurrenceAnchorDate: null,
       };
       await setDoc(ref, payload);
     }
@@ -214,6 +217,24 @@ export async function updateItemNoteFirestore(
   await updateDoc(itemDoc(uid, listId, barcode), { note: note ?? null, updatedAt: now } as any);
 }
 
+export async function updateItemScheduleFirestore(
+  uid: string,
+  listId: string,
+  barcode: string,
+  schedule: {
+    plannedPurchaseDate: string | null;
+    recurrenceInterval: ShoppingListItem["recurrenceInterval"];
+    recurrenceAnchorDate: string | null;
+    isChecked?: boolean;
+  }
+): Promise<void> {
+  const now = nowIso();
+  await updateDoc(itemDoc(uid, listId, barcode), {
+    ...schedule,
+    updatedAt: now,
+  });
+}
+
 export async function toggleItemCheckedFirestore(
   uid: string,
   listId: string,
@@ -278,6 +299,9 @@ export async function upsertItemInListFirestore(
     productJson: item.productJson ?? null,
     addedAt: item.addedAt,
     updatedAt: item.updatedAt,
+    plannedPurchaseDate: item.plannedPurchaseDate ?? null,
+    recurrenceInterval: item.recurrenceInterval ?? null,
+    recurrenceAnchorDate: item.recurrenceAnchorDate ?? null,
   };
   await setDoc(ref, payload, { merge: true });
 }

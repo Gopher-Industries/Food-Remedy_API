@@ -1,19 +1,36 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { View, Pressable, Platform, TextInput } from "react-native";
+import {
+  View,
+  Pressable,
+  Platform,
+  TextInput,
+  ScrollView,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ModalWrapper from "@/components/modals/ModalAWrapper";
 import Tt from "@/components/ui/UIText";
 import { Button } from "@/components/shared/Button";
+import type { ShoppingListRecurrence } from "@/types/ShoppingList";
 
 interface ShoppingListPlannedDateModalProps {
-  editingItem: { barcode: string; productName: string } | null;
-  localState: Record<string, { plannedPurchaseDate: string | null }>;
+  editingItem: {
+    barcode: string;
+    productName: string;
+    plannedPurchaseDate: string | null;
+    recurrenceInterval: ShoppingListRecurrence | null;
+    recurrenceAnchorDate: string | null;
+  } | null;
   today: Date;
   closeModal: (key: string) => void;
   setEditingItem: React.Dispatch<
-    React.SetStateAction<{ barcode: string; productName: string } | null>
+    React.SetStateAction<ShoppingListPlannedDateModalProps["editingItem"]>
   >;
-  setPlannedDate: (barcode: string, date: Date | null) => void;
+  saveSchedule: (
+    barcode: string,
+    plannedPurchaseDate: string | null,
+    recurrenceInterval: ShoppingListRecurrence | null,
+    recurrenceAnchorDate: string | null
+  ) => Promise<void>;
 }
 
 const formatDateInputValue = (date: Date) => {
@@ -28,11 +45,10 @@ const ShoppingListPlannedDateModal: React.FC<
   ShoppingListPlannedDateModalProps
 > = ({
   editingItem,
-  localState,
   today,
   closeModal,
   setEditingItem,
-  setPlannedDate,
+  saveSchedule,
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -47,14 +63,22 @@ const ShoppingListPlannedDateModal: React.FC<
   }, []);
 
   const initialDate =
-    editingItem && localState[editingItem.barcode]?.plannedPurchaseDate
-      ? new Date(localState[editingItem.barcode].plannedPurchaseDate as string)
+    editingItem?.plannedPurchaseDate
+      ? new Date(`${editingItem.plannedPurchaseDate}T00:00:00`)
       : today;
 
   const [tempDate, setTempDate] = useState<Date>(initialDate);
+  const [recurrenceInterval, setRecurrenceInterval] =
+    useState<ShoppingListRecurrence | null>(
+      editingItem?.recurrenceInterval ?? null
+    );
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     setTempDate(initialDate);
+    setRecurrenceInterval(editingItem?.recurrenceInterval ?? null);
+    setSaveError(null);
   }, [editingItem]);
 
   const handleClose = () => {
@@ -62,20 +86,49 @@ const ShoppingListPlannedDateModal: React.FC<
     closeModal("editPlannedDate");
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!editingItem) return;
 
-    setPlannedDate(editingItem.barcode, tempDate);
+    const plannedPurchaseDate = formatDateInputValue(tempDate);
+    const canKeepAnchor =
+      recurrenceInterval === editingItem.recurrenceInterval &&
+      plannedPurchaseDate === editingItem.plannedPurchaseDate;
+    const recurrenceAnchorDate = recurrenceInterval
+      ? canKeepAnchor
+        ? editingItem.recurrenceAnchorDate ?? plannedPurchaseDate
+        : plannedPurchaseDate
+      : null;
 
-    handleClose();
+    setSaving(true);
+    try {
+      await saveSchedule(
+        editingItem.barcode,
+        plannedPurchaseDate,
+        recurrenceInterval,
+        recurrenceAnchorDate
+      );
+      handleClose();
+    } catch (error) {
+      console.error("Could not save shopping schedule:", error);
+      setSaveError("Could not save this schedule. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleClearDate = () => {
+  const handleClearDate = async () => {
     if (!editingItem) return;
 
-    setPlannedDate(editingItem.barcode, null);
-
-    handleClose();
+    setSaving(true);
+    try {
+      await saveSchedule(editingItem.barcode, null, null, null);
+      handleClose();
+    } catch (error) {
+      console.error("Could not clear shopping schedule:", error);
+      setSaveError("Could not clear this schedule. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleQuickSet = (daysToAdd: number) => {
@@ -96,6 +149,11 @@ const ShoppingListPlannedDateModal: React.FC<
             paddingBottom: insets.bottom + 16,
           }}
         >
+          <ScrollView
+            className="w-full"
+            contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+            keyboardShouldPersistTaps="handled"
+          >
           <View className="bg-white dark:bg-hsl15 rounded-2xl p-4 w-full">
             <Tt className="font-interSemiBold text-lg mb-2">
               Planned date
@@ -104,6 +162,45 @@ const ShoppingListPlannedDateModal: React.FC<
             <Tt className="text-sm text-hsl40 dark:text-hsl80 mb-4">
               {editingItem.productName}
             </Tt>
+
+            {saveError && (
+              <Tt accessibilityRole="alert" className="text-sm text-primary mb-3">
+                {saveError}
+              </Tt>
+            )}
+
+            <Tt className="text-sm font-interMedium mb-2">
+              Repeat schedule
+            </Tt>
+            <View className="flex-row flex-wrap gap-2 mb-4">
+              {(
+                [
+                  [null, "Does not repeat"],
+                  ["weekly", "Weekly"],
+                  ["biweekly", "Every 2 weeks"],
+                  ["monthly", "Monthly"],
+                ] as const
+              ).map(([value, label]) => {
+                const selected = recurrenceInterval === value;
+                return (
+                  <Pressable
+                    key={label}
+                    onPress={() => setRecurrenceInterval(value)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                    className={`px-3 py-2 rounded-full border ${
+                      selected
+                        ? "bg-primary border-primary"
+                        : "border-hsl80 dark:border-hsl30"
+                    }`}
+                  >
+                    <Tt className={selected ? "text-white" : "text-hsl30 dark:text-hsl90"}>
+                      {label}
+                    </Tt>
+                  </Pressable>
+                );
+              })}
+            </View>
 
             <View className="gap-2 mb-4">
               <Button
@@ -131,6 +228,7 @@ const ShoppingListPlannedDateModal: React.FC<
                 <TextInput
                   value={formatDateInputValue(tempDate)}
                   onChangeText={(value) => {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
                     const parsed = new Date(`${value}T00:00:00`);
 
                     if (Number.isNaN(parsed.getTime())) return;
@@ -169,6 +267,7 @@ const ShoppingListPlannedDateModal: React.FC<
             <Button
               title="OK"
               onPress={handleSave}
+              disabled={saving}
             />
 
             <View className="h-2" />
@@ -177,6 +276,7 @@ const ShoppingListPlannedDateModal: React.FC<
               variant="outline"
               title="Clear planned date"
               onPress={handleClearDate}
+              disabled={saving}
             />
 
             <View className="h-3" />
@@ -190,6 +290,7 @@ const ShoppingListPlannedDateModal: React.FC<
               </Tt>
             </Pressable>
           </View>
+          </ScrollView>
         </View>
       )}
     </ModalWrapper>

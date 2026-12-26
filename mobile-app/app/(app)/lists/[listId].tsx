@@ -24,6 +24,7 @@ import { Button } from "@/components/shared/Button";
 import { BackButton } from "@/components/shared";
 import Input from "@/components/ui/UIInput";
 import ShoppingListPlannedDateModal from "@/components/modals/ShoppingListPlannedDateModal";
+import type { ShoppingListRecurrence } from "@/types/ShoppingList";
 
 export default function ShoppingListDetailPage() {
   const insets = useSafeAreaInsets();
@@ -41,6 +42,7 @@ export default function ShoppingListDetailPage() {
     refreshLists,
     updateQuantity,
     updateNote,
+    setItemSchedule,
     clearChecked,
     deleteList,
     toggleChecked,
@@ -48,12 +50,12 @@ export default function ShoppingListDetailPage() {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  type LocalState = Record<string, { plannedPurchaseDate: string | null }>;
-
-  const [localState, setLocalState] = useState<LocalState>({});
   const [editingItem, setEditingItem] = useState<{
     barcode: string;
     productName: string;
+    plannedPurchaseDate: string | null;
+    recurrenceInterval: ShoppingListRecurrence | null;
+    recurrenceAnchorDate: string | null;
   } | null>(null);
 
   const [noteEditingItem, setNoteEditingItem] = useState<{
@@ -75,6 +77,11 @@ export default function ShoppingListDetailPage() {
 
   const dateDiffInDays = (a: Date, b: Date) =>
     Math.round((startOfDay(a).getTime() - startOfDay(b).getTime()) / 86400000);
+
+  const parsePlannedDate = (value: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? new Date(`${value}T00:00:00`)
+      : new Date(value);
 
   type GroupKey =
     | "overdue"
@@ -99,7 +106,7 @@ export default function ShoppingListDetailPage() {
   ): GroupKey => {
     if (!plannedPurchaseDate) return "noDate";
 
-    const planned = new Date(plannedPurchaseDate);
+    const planned = parsePlannedDate(plannedPurchaseDate);
     if (Number.isNaN(planned.getTime())) return "noDate";
 
     const diff = dateDiffInDays(planned, today);
@@ -146,25 +153,6 @@ export default function ShoppingListDetailPage() {
   }, [refreshLists, loadList, listId]);
 
   useEffect(() => {
-    setLocalState((prev) => {
-      const next: LocalState = { ...prev };
-
-      for (const it of currentItems) {
-        if (!next[it.barcode]) {
-          next[it.barcode] = { plannedPurchaseDate: null };
-        }
-      }
-
-      Object.keys(next).forEach((barcode) => {
-        const stillExists = currentItems.some((it) => it.barcode === barcode);
-        if (!stillExists) delete next[barcode];
-      });
-
-      return next;
-    });
-  }, [currentItems]);
-
-  useEffect(() => {
     setSelectedBarcodes((prev) =>
       prev.filter((barcode) =>
         currentItems.some((it) => it.barcode === barcode)
@@ -174,15 +162,6 @@ export default function ShoppingListDetailPage() {
     setShowBulkActionsDropdown(false);
   }, [currentItems]);
 
-  const setPlannedDate = (barcode: string, date: Date | null) => {
-    setLocalState((prev) => ({
-      ...prev,
-      [barcode]: {
-        plannedPurchaseDate: date ? date.toISOString() : null,
-      },
-    }));
-  };
-
   const handleEditItem = (barcode: string) => {
     const item = currentItems.find((i) => i.barcode === barcode);
     if (!item) return;
@@ -190,6 +169,9 @@ export default function ShoppingListDetailPage() {
     setEditingItem({
       barcode: item.barcode,
       productName: item.productName,
+      plannedPurchaseDate: item.plannedPurchaseDate ?? null,
+      recurrenceInterval: item.recurrenceInterval ?? null,
+      recurrenceAnchorDate: item.recurrenceAnchorDate ?? null,
     });
 
     openModal("editPlannedDate");
@@ -251,12 +233,12 @@ export default function ShoppingListDetailPage() {
 
   const viewItems = useMemo(
     () =>
-      currentItems.map((it) => ({
-        ...it,
-        plannedPurchaseDate:
-          localState[it.barcode]?.plannedPurchaseDate ?? null,
+      currentItems.map((item) => ({
+        ...item,
+        plannedPurchaseDate: item.plannedPurchaseDate ?? null,
+        recurrenceInterval: item.recurrenceInterval ?? null,
       })),
-    [currentItems, localState]
+    [currentItems]
   );
 
   const sortedItems = useMemo(() => {
@@ -273,8 +255,8 @@ export default function ShoppingListDetailPage() {
 
     withDate.sort(
       (a, b) =>
-        new Date(a.plannedPurchaseDate as string).getTime() -
-        new Date(b.plannedPurchaseDate as string).getTime()
+        parsePlannedDate(a.plannedPurchaseDate as string).getTime() -
+        parsePlannedDate(b.plannedPurchaseDate as string).getTime()
     );
 
     withoutDate.sort((a, b) => a.productName.localeCompare(b.productName));
@@ -462,6 +444,7 @@ export default function ShoppingListDetailPage() {
                         quantity={it.quantity}
                         note={it.note}
                         plannedPurchaseDate={it.plannedPurchaseDate}
+                        recurrenceInterval={it.recurrenceInterval}
                         isSelected={isSelected}
                         isOverdue={isOverdue}
                         isInCart={!!it.isChecked}
@@ -568,11 +551,24 @@ export default function ShoppingListDetailPage() {
 
       <ShoppingListPlannedDateModal
         editingItem={editingItem}
-        localState={localState}
         today={today}
         closeModal={closeModal}
         setEditingItem={setEditingItem}
-        setPlannedDate={setPlannedDate}
+        saveSchedule={async (
+          barcode: string,
+          plannedPurchaseDate: string | null,
+          recurrenceInterval: ShoppingListRecurrence | null,
+          recurrenceAnchorDate: string | null
+        ) => {
+          const saved = await setItemSchedule(
+            String(listId),
+            barcode,
+            plannedPurchaseDate,
+            recurrenceInterval,
+            recurrenceAnchorDate
+          );
+          if (!saved) throw new Error("Shopping-list item was not updated");
+        }}
       />
 
       <ModalWrapper modalKey="editNote">
