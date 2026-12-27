@@ -120,6 +120,25 @@ def main():
             mapping[oid] = name
             (target / (oid + ''.join(Path(name).suffixes))).write_bytes(git('cat-file', 'blob', oid))
         scan('dir', target, 'selected-tree', mapping=mapping)
+    # DB078: Apply exact, reviewed false-positive dispositions.
+    approved_dispositions = json.loads(
+        (ROOT / 'scripts/security/approved-dispositions.json').read_text(encoding='utf-8')
+    )
+    approved = approved_dispositions['findings']
+    report['suppressed_findings'] = []
+    unresolved = []
+    for item in report['findings']:
+        if item in approved:
+            report['suppressed_findings'].append({
+                **item,
+                'status': 'approved-false-positive',
+                'ticket': approved_dispositions['ticket'],
+                'approved_by': approved_dispositions['approved_by'],
+                'reason': approved_dispositions['reason']
+            })
+        else:
+            unresolved.append(item)
+    report['findings'] = unresolved
     report['status'] = 'BLOCKED' if report['findings'] or report['coverage_gaps'] else 'SCAN-CLEAR; owner attestation still required'
     output = ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)

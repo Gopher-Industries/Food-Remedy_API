@@ -206,3 +206,41 @@ Dataset verification, credential owner review and
 suppression approval remain outstanding.
 
 This draft PR is not ready to merge.
+
+
+## Approved Suppression Implementation
+
+Date: 27 December 2026
+
+Zhitian Jin authorised scoped suppression of confirmed
+false positives via Microsoft Teams.
+
+Implemented exact-record matching using
+scripts/security/approved-dispositions.json.
+
+### Results
+
+- Original findings: 47
+- Approved false-positive suppressions: 12
+- Remaining unresolved findings: 35
+- Reduction in blocking findings: 25.5%
+- Coverage gaps: 167 (unchanged during suppression testing)
+- Synthetic credential probe: PASS
+- Finding preservation validation: PASS
+- Suppression regression test: PASS
+- Seven modified test records remained unresolved.
+
+Suppressed records remain available in the audit report.
+No detection rules or entire files have been excluded.
+
+### Remaining Work
+
+- Verify 24 suspected dataset false positives.
+- Obtain owner review for 9 Google/Firebase findings.
+- Obtain owner confirmation for 2 hCaptcha findings.
+- Investigate 167 coverage gaps.
+- Review the disposition implementation and validate hosted CI.
+
+Security acceptance remains BLOCKED.
+The regression test validates record matching, not complete
+end-to-end security enforcement.
