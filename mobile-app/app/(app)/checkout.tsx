@@ -1,7 +1,13 @@
 // app/(app)/checkout.tsx
 
 import React, { useEffect } from "react";
-import { View, Pressable, ActivityIndicator, ScrollView } from "react-native";
+import {
+  View,
+  Pressable,
+  ActivityIndicator,
+  ScrollView,
+  Alert,
+} from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,6 +17,7 @@ import { BackButton } from "@/components/shared";
 import IconLogoHoriz from "@/components/icons/IconLogoHoriz";
 import { useShoppingList } from "@/hooks/useShoppingList";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import { getShoppingListRecurrenceLabel } from "@/services/sqlDatabase/shoppingListRecurrence";
 
 export default function CheckoutPage() {
   const { listId, shoppedBarcodes } = useLocalSearchParams<{
@@ -19,7 +26,13 @@ export default function CheckoutPage() {
   }>();
 
   const insets = useSafeAreaInsets();
-  const { ready, loading, currentItems, loadList } = useShoppingList();
+  const {
+    ready,
+    loading,
+    currentItems,
+    loadList,
+    scheduleNextOccurrence,
+  } = useShoppingList();
   const { darkMode } = usePreferences();
 
   useEffect(() => {
@@ -49,7 +62,9 @@ export default function CheckoutPage() {
       invalidShoppedBarcodes = true;
     }
   }
-  const boughtItems = currentItems.filter((i) => shoppedSet.has(i.barcode));
+  const boughtItems = currentItems.filter(
+    (i) => i.isChecked && shoppedSet.has(i.barcode)
+  );
   const pendingItems = checkedItems.filter((i) => !shoppedSet.has(i.barcode));
 
   const getHighlight = (item: any) => {
@@ -232,8 +247,13 @@ export default function CheckoutPage() {
     return "";
   };
 
-  const renderProductCard = (item: any) => {
+  const renderProductCard = (item: any, showPlanNext = false) => {
     const highlight = getHighlight(item);
+    const plannedDate = item.plannedPurchaseDate
+      ? /^\d{4}-\d{2}-\d{2}$/.test(item.plannedPurchaseDate)
+        ? new Date(`${item.plannedPurchaseDate}T00:00:00`)
+        : new Date(item.plannedPurchaseDate)
+      : null;
 
     return (
       <View
@@ -259,7 +279,65 @@ export default function CheckoutPage() {
           >
             Qty: {item.quantity}
           </Tt>
+          {plannedDate && !Number.isNaN(plannedDate.getTime()) && (
+            <Tt className={`text-xs mt-0.5 ${darkMode ? "text-hsl70" : "text-hsl50"}`}>
+              Next planned: {plannedDate.toLocaleDateString(undefined, {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+              {item.recurrenceInterval
+                ? ` · Repeats ${getShoppingListRecurrenceLabel(item.recurrenceInterval)}`
+                : ""}
+            </Tt>
+          )}
         </View>
+
+        {showPlanNext && item.recurrenceInterval && (
+          <Pressable
+            onPress={async () => {
+              if (!listId) return;
+              try {
+                const nextDate = await scheduleNextOccurrence(
+                  String(listId),
+                  item.barcode
+                );
+                if (!nextDate) {
+                  Alert.alert(
+                    "Could not schedule next purchase",
+                    "This item no longer has a recurring schedule."
+                  );
+                  return;
+                }
+
+                const nextDateLabel = new Date(
+                  `${nextDate}T00:00:00`
+                ).toLocaleDateString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                });
+                Alert.alert(
+                  "Next purchase planned",
+                  `Added to your list for ${nextDateLabel}.`
+                );
+              } catch (error) {
+                console.error("Could not schedule next purchase:", error);
+                Alert.alert(
+                  "Could not schedule next purchase",
+                  "Please try again."
+                );
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Plan next purchase, ${getShoppingListRecurrenceLabel(item.recurrenceInterval)}`}
+            className="self-start mt-3 px-3 py-2 rounded-lg bg-primary"
+          >
+            <Tt className="text-xs font-interSemiBold text-white">
+              Plan next ({getShoppingListRecurrenceLabel(item.recurrenceInterval)})
+            </Tt>
+          </Pressable>
+        )}
 
         {highlight !== "" && (
           <View
@@ -365,7 +443,7 @@ export default function CheckoutPage() {
 
             <View className="mt-3 space-y-3">
               {boughtItems.length > 0 ? (
-                boughtItems.map(renderProductCard)
+                boughtItems.map((item) => renderProductCard(item, true))
               ) : (
                 <Tt
                   className={`text-sm ${

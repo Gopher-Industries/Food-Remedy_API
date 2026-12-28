@@ -10,6 +10,8 @@ export interface ShoppingList {
   updatedAt: string;
 }
 
+export type ShoppingListRecurrence = "weekly" | "biweekly" | "monthly";
+
 export interface ShoppingListItem {
   listId: string;
   barcode: string;
@@ -21,4 +23,7 @@ export interface ShoppingListItem {
   productJson: string;
   addedAt: string;
   updatedAt: string;
+  plannedPurchaseDate?: string | null;
+  recurrenceInterval?: ShoppingListRecurrence | null;
+  recurrenceAnchorDate?: string | null;
 }

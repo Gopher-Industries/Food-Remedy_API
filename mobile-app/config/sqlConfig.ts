@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { PERSONALIZATION_MIGRATION_V7 } from './personalizationMigration';
 import { RECOMMENDATION_EVENT_MIGRATION_V8 } from './recommendationEventMigration';
+import { migrateShoppingListRecurrence } from '../services/sqlDatabase/shoppingListRecurrenceMigration';
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -265,6 +266,11 @@ export function initialiseSQLiteDatabase(): Promise<SQLite.SQLiteDatabase> {
         if (v < 8) {
           await db.execAsync(RECOMMENDATION_EVENT_MIGRATION_V8);
           await db.execAsync(`PRAGMA user_version = 8;`);
+          v = 8;
+        }
+        if (v < 9) {
+          await migrateShoppingListRecurrence(db);
+          await db.execAsync(`PRAGMA user_version = 9;`);
         }
       });
 

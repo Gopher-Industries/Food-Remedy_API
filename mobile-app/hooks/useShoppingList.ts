@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSQLiteDatabase } from "@/components/providers/SQLiteDatabaseProvider";
 import { useAuthUserId } from "@/hooks/useAuthUserId";
-import type { ShoppingList, ShoppingListItem } from "@/types/ShoppingList";
+import type {
+  ShoppingList,
+  ShoppingListItem,
+  ShoppingListRecurrence,
+} from "@/types/ShoppingList";
 import type { Product } from "@/types/Product";
 import {
   createShoppingListFirestore,
@@ -19,6 +23,7 @@ import {
   clearCheckedItemsFirestore,
   clearAllItemsFirestore,
   upsertItemInListFirestore,
+  updateItemScheduleFirestore,
 } from "@/services/database/user/shoppingLists";
 import {
   createShoppingList,
@@ -35,6 +40,8 @@ import {
   clearAllItems,
   getListItemCount,
   getItemInList,
+  updateItemSchedule,
+  scheduleNextItemOccurrence,
   upsertShoppingList,
   upsertListItem,
 } from "@/services/sqlDatabase/shoppingList.dao";
@@ -318,6 +325,107 @@ export function useShoppingList() {
     [db, userId, currentList, lists, ensureUid]
   );
 
+  const setItemSchedule = useCallback(
+    async (
+      listId: string,
+      barcode: string,
+      plannedPurchaseDate: string | null,
+      recurrenceInterval: ShoppingListRecurrence | null,
+      recurrenceAnchorDate?: string | null
+    ) => {
+      if (!db || !userId) return false;
+      const updated = await updateItemSchedule(
+        db,
+        userId,
+        listId,
+        barcode,
+        plannedPurchaseDate,
+        recurrenceInterval,
+        recurrenceAnchorDate
+      );
+      if (!updated) return false;
+
+      const nextAnchorDate = recurrenceInterval
+        ? recurrenceAnchorDate ?? plannedPurchaseDate
+        : null;
+      try {
+        await updateItemScheduleFirestore(userId, listId, barcode, {
+          plannedPurchaseDate,
+          recurrenceInterval,
+          recurrenceAnchorDate: nextAnchorDate,
+        });
+      } catch (e) {
+        console.warn("Failed to sync item schedule to Firestore:", e);
+      }
+
+      if (currentList?.listId === listId) {
+        setCurrentItems((prev) =>
+          prev.map((item) =>
+            item.barcode === barcode
+              ? {
+                  ...item,
+                  plannedPurchaseDate,
+                  recurrenceInterval,
+                  recurrenceAnchorDate: nextAnchorDate,
+                }
+              : item
+          )
+        );
+      }
+      return true;
+    },
+    [db, userId, currentList]
+  );
+
+  const scheduleNextOccurrence = useCallback(
+    async (listId: string, barcode: string) => {
+      if (!db || !userId) return null;
+      const item =
+        currentItems.find(
+          (currentItem) =>
+            currentItem.listId === listId && currentItem.barcode === barcode
+        ) ?? (await getItemInList(db, userId, listId, barcode));
+      if (
+        !item?.recurrenceInterval ||
+        !item.recurrenceAnchorDate ||
+        !item.plannedPurchaseDate
+      ) {
+        return null;
+      }
+
+      const nextDate = await scheduleNextItemOccurrence(
+        db,
+        userId,
+        listId,
+        barcode
+      );
+      if (!nextDate) return null;
+
+      try {
+        await updateItemScheduleFirestore(userId, listId, barcode, {
+          plannedPurchaseDate: nextDate,
+          recurrenceInterval: item.recurrenceInterval,
+          recurrenceAnchorDate: item.recurrenceAnchorDate,
+          isChecked: false,
+        });
+      } catch (e) {
+        console.warn("Failed to sync next item occurrence to Firestore:", e);
+      }
+
+      if (currentList?.listId === listId) {
+        setCurrentItems((prev) =>
+          prev.map((currentItem) =>
+            currentItem.barcode === barcode
+              ? { ...currentItem, plannedPurchaseDate: nextDate, isChecked: false }
+              : currentItem
+          )
+        );
+      }
+      return nextDate;
+    },
+    [db, userId, currentItems, currentList]
+  );
+
   /**
    * Toggle item checked state
    */
@@ -460,6 +568,8 @@ export function useShoppingList() {
     addItem,
     updateQuantity,
     updateNote,
+    setItemSchedule,
+    scheduleNextOccurrence,
     toggleChecked,
     removeItem,
     clearChecked,
@@ -500,6 +610,9 @@ export function useShoppingList() {
               productJson: it.productJson,
               addedAt: it.addedAt,
               updatedAt: it.updatedAt,
+              plannedPurchaseDate: it.plannedPurchaseDate ?? null,
+              recurrenceInterval: it.recurrenceInterval ?? null,
+              recurrenceAnchorDate: it.recurrenceAnchorDate ?? null,
             });
           }
         } catch (e) {

@@ -12,6 +12,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import type { ShoppingListRecurrence } from "@/types/ShoppingList";
+import { getShoppingListRecurrenceLabel } from "@/services/sqlDatabase/shoppingListRecurrence";
 
 interface ShoppingListItemRowProps {
   productName: string;
@@ -19,6 +21,7 @@ interface ShoppingListItemRowProps {
   quantity: number;
   note?: string | null;
   plannedPurchaseDate: string | null;
+  recurrenceInterval: ShoppingListRecurrence | null;
   isSelected: boolean;
   isOverdue: boolean;
   isInCart: boolean;
@@ -35,7 +38,9 @@ interface ShoppingListItemRowProps {
 
 const formatPlannedDate = (iso: string | null) => {
   if (!iso) return "No planned date";
-  const d = new Date(iso);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? new Date(`${iso}T00:00:00`)
+    : new Date(iso);
   if (Number.isNaN(d.getTime())) return "No planned date";
   return d.toLocaleDateString(undefined, {
     day: "numeric",
@@ -53,6 +58,7 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
   quantity,
   note,
   plannedPurchaseDate,
+  recurrenceInterval,
   isSelected,
   isOverdue,
   isInCart,
@@ -154,6 +160,8 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
 
                   <Pressable
                     onPress={onPickPlannedDate}
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit planned date and repeat schedule"
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     className="ml-2 w-8 h-8 rounded-full items-center justify-center bg-[#FFE5E5] border border-[#FF8A8A]"
                   >
@@ -164,6 +172,11 @@ export const ShoppingListItemRow: React.FC<ShoppingListItemRowProps> = ({
                     />
                   </Pressable>
                 </View>
+                {recurrenceInterval && (
+                  <Tt className="text-xs text-primary mt-1">
+                    Repeats: {getShoppingListRecurrenceLabel(recurrenceInterval)}
+                  </Tt>
+                )}
 
                 <View className="flex-row flex-wrap items-center mt-2">
                   <View className="flex-row items-center mr-3 mb-1">
